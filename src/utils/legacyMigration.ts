@@ -8,9 +8,7 @@ import { getUsersFromStorage } from './userStorage';
 import { loadWordsFromCache } from './wordsCache';
 import { importWords } from './wordsApi';
 
-// До появления сервера профили, слова, рекорды и настройки жили только в localStorage.
-// При первом входе с тем же email на сервер переносится всё, что лежит в этом браузере.
-// Старые данные не удаляются — остаются запасной копией.
+// Legacy data is not deleted after the migration and stays as a fallback copy.
 const MIGRATED_KEY_PREFIX = 'legacy_migrated_';
 
 const isLang = (value: unknown): value is Lang =>
@@ -33,7 +31,7 @@ const readLegacySettings = (legacyId: string) => {
       }
     }
   } catch {
-    // битое значение — оставляем все языки
+    // a corrupted value keeps all languages
   }
   return {
     appLanguage: isLang(app) ? app : 'en',
@@ -75,7 +73,7 @@ export const migrateLegacyData = async (user: LocalUser): Promise<void> => {
         }))
       );
       console.info(
-        `Перенесено слов на сервер: ${result.addedCount}, уже были: ${result.duplicatesCount}`
+        `Moved words to server: ${result.addedCount} added, ${result.duplicatesCount} already there`
       );
     }
 
@@ -99,7 +97,7 @@ export const migrateLegacyData = async (user: LocalUser): Promise<void> => {
 
     localStorage.setItem(MIGRATED_KEY_PREFIX + legacy.id, String(Date.now()));
   } catch (error) {
-    // перенос повторится при следующем входе; дубли слов сервер пропустит
-    console.error('Не удалось перенести данные из браузера на сервер:', error);
+    // the migration retries on the next sign-in; the server skips duplicate words
+    console.error('Failed to move local data to server:', error);
   }
 };

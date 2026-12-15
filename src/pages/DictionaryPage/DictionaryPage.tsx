@@ -19,7 +19,7 @@ import {
   getPaginatedItems,
   handlePageChange,
 } from '../../utils/paginationUtils';
-import { getTodayWordsCount } from '../../utils/wordDataHelpers';
+import { getTodayWordsCount } from '../../../shared/utils/wordDataHelpers';
 import styles from './DictionaryPage.module.scss';
 
 const DictionaryPage = () => {
@@ -110,7 +110,6 @@ const DictionaryPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // словарь перезагрузится сам после удаления на сервере (onWordUpdated)
     await confirmDelete(() => {
       const newFirst = adjustPaginationAfterDelete(first, rows, words.length - 1);
       setFirst(newFirst);

@@ -35,7 +35,7 @@ const Footer = () => {
       await logout();
       navigate('/login');
     } catch (error) {
-      console.error('Ошибка выхода:', error);
+      console.error('Failed to sign out:', error);
     }
   };
 

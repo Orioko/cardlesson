@@ -1,6 +1,3 @@
-// Сессии входа в браузере: текущий пользователь и токены всех профилей,
-// в которые входили на этом устройстве (для быстрого переключения профиля).
-
 export interface LocalUser {
   id: string;
   email?: string;
@@ -29,7 +26,7 @@ const writeJson = (key: string, value: unknown): void => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
-    console.error(`Ошибка сохранения в localStorage (${key}):`, error);
+    console.error(`Failed to write localStorage (${key}):`, error);
   }
 };
 
@@ -37,7 +34,7 @@ export const getSavedAccounts = (): SavedAccount[] => readJson<SavedAccount[]>(A
 
 export const getCurrentUser = (): LocalUser | null => {
   const user = readJson<LocalUser>(CURRENT_USER_KEY);
-  // Пользователь без токена — остаток старого входа без сервера: считаем, что вход не выполнен.
+  // A user without a token is left over from the old serverless sign-in and counts as signed out.
   if (!user || !getSavedAccounts().some((a) => a.user.id === user.id)) {
     return null;
   }
@@ -80,7 +77,6 @@ export const dispatchUserChange = (user: LocalUser | null): void => {
   }
 };
 
-// expireCurrentSession — сервер ответил 401: токен просрочен или отозван, выходим из профиля.
 export const expireCurrentSession = (): void => {
   const user = readJson<LocalUser>(CURRENT_USER_KEY);
   if (!user) {

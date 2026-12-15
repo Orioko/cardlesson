@@ -26,7 +26,7 @@ export const getFrontCardLanguage = (): Lang | null => {
       }
     }
   } catch (error) {
-    console.error('Ошибка получения языка лицевой стороны карточки:', error);
+    console.error('Failed to read card front language:', error);
   }
 
   return null;
@@ -54,7 +54,7 @@ export const saveFrontCardLanguage = (language: Lang | null): void => {
     }
     window.dispatchEvent(new CustomEvent('frontCardLanguageChanged'));
   } catch (error) {
-    console.error('Ошибка сохранения языка лицевой стороны карточки:', error);
+    console.error('Failed to save card front language:', error);
     throw error;
   }
 };

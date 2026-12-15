@@ -1,5 +1,5 @@
-# CardLesson API на VPS: сервер и Caddy (HTTPS с сертификатом Let's Encrypt).
-# Запуск из папки backend/deploy: docker compose up -d --build
+# CardLesson API on a VPS: the server and Caddy (HTTPS with a Let's Encrypt certificate).
+# Run from backend/deploy: docker compose up -d --build
 services:
   api:
     build:

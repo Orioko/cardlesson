@@ -1,4 +1,4 @@
-import { capitalizeFirstLetter } from './wordDataHelpers';
+import { capitalizeFirstLetter } from '../../shared/utils/wordDataHelpers';
 import { importWords } from './wordsApi';
 import { backupFileName, markBackupDone } from './wordsBackup';
 
@@ -21,8 +21,6 @@ export interface ImportResult {
   duplicatesCount: number;
 }
 
-// exportWordsToJson скачивает словарь файлом; это и есть резервная копия —
-// восстановить её можно кнопкой «Загрузить слова».
 export const exportWordsToJson = (words: WordData[]): void => {
   try {
     const jsonContent = JSON.stringify(words, null, 2);
@@ -37,7 +35,7 @@ export const exportWordsToJson = (words: WordData[]): void => {
     URL.revokeObjectURL(url);
     markBackupDone();
   } catch (error) {
-    console.error('Ошибка при экспорте слов:', error);
+    console.error('Failed to export words:', error);
     throw error;
   }
 };
@@ -47,7 +45,6 @@ const isObject = (value: unknown): value is WordData =>
 
 const asText = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-// importWordsFromFile отправляет слова на сервер одним запросом; дубли и пустые слова сервер считает сам.
 export const importWordsFromFile = async (file: File): Promise<ImportResult> => {
   try {
     const text = await file.text();
@@ -87,7 +84,7 @@ export const importWordsFromFile = async (file: File): Promise<ImportResult> => 
       errorCount: errorCount + result.errorCount,
     };
   } catch (error) {
-    console.error('Ошибка при импорте слов:', error);
+    console.error('Failed to import words:', error);
     throw error;
   }
 };

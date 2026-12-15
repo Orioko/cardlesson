@@ -1,10 +1,9 @@
 import i18n from 'i18next';
 import { LANGS, type Lang } from '../../../../shared/types/lang';
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getStorageItem, removeStorageItem, setStorageItem } from './asyncStorage';
 
-// Настройки хранятся на сервере (общие с веб-версией), а в AsyncStorage лежит их копия —
-// экраны читают её, как и раньше.
 interface ServerSettings {
   appLanguage: Lang;
   frontCardLanguage: Lang | null;
@@ -76,11 +75,8 @@ export const saveAppLanguage = async (language: AppLanguage): Promise<void> => {
   await setStorageItem(APP_LANGUAGE_KEY, language);
 };
 
-// Настройки, сохранённые без связи, помечаются и уходят на сервер при её появлении.
 const SETTINGS_DIRTY_KEY = 'cardlesson_mobile_settings_dirty';
 
-// pushSettingsToServer отправляет локальные настройки на сервер (после «Сохранить» в настройках).
-// Без связи не падает: ставит отметку, и фоновая синхронизация дошлёт настройки позже.
 export const pushSettingsToServer = async (): Promise<void> => {
   const [selectedLanguages, frontCardLanguage, appLanguage] = await Promise.all([
     getSelectedLanguages(),
@@ -99,17 +95,14 @@ export const pushSettingsToServer = async (): Promise<void> => {
   }
 };
 
-// flushPendingSettings — дослать настройки, сохранённые без связи.
 export const flushPendingSettings = async (): Promise<void> => {
   if (await getStorageItem<boolean>(SETTINGS_DIRTY_KEY)) {
     await pushSettingsToServer();
   }
 };
 
-// pullSettingsFromServer вызывается после входа: настройки профиля с сервера становятся локальными.
-// Если на сервере их ещё нет, туда уходят текущие настройки устройства.
 export const pullSettingsFromServer = async (): Promise<void> => {
-  // есть неотправленные локальные настройки — они новее серверных
+  // unsent local settings are newer than the server ones
   if (await getStorageItem<boolean>(SETTINGS_DIRTY_KEY)) {
     await flushPendingSettings().catch(() => undefined);
     return;
@@ -122,7 +115,7 @@ export const pullSettingsFromServer = async (): Promise<void> => {
     }
     await setStorageItem(SELECTED_LANGUAGES_KEY, remote.selectedLanguages);
     await setStorageItem(FRONT_CARD_LANGUAGE_KEY, remote.frontCardLanguage);
-    // в мобильной версии интерфейс только на русском и английском
+    // the mobile interface is only in Russian and English
     if (remote.appLanguage === 'ru' || remote.appLanguage === 'en') {
       await setStorageItem(APP_LANGUAGE_KEY, remote.appLanguage);
       if (i18n.language !== remote.appLanguage) {
@@ -130,11 +123,9 @@ export const pullSettingsFromServer = async (): Promise<void> => {
       }
     }
   } catch (error) {
-    // нет связи — остаются настройки устройства
     console.warn('Failed to load settings from server:', error);
   }
 };
 
-// hasPendingSettings — есть ли настройки, сохранённые без связи.
 export const hasPendingSettings = async (): Promise<boolean> =>
   Boolean(await getStorageItem<boolean>(SETTINGS_DIRTY_KEY));

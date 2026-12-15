@@ -40,7 +40,7 @@ export const fixWordsLanguages = async (): Promise<FixWordsLanguagesResult> => {
         fixedCount++;
       }
     } catch (error) {
-      console.error('Ошибка при исправлении слова:', error);
+      console.error('Failed to fix word languages:', error);
       errorCount++;
     }
   }

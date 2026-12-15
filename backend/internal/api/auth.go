@@ -15,7 +15,7 @@ import (
 	"cardlesson/internal/store"
 )
 
-// Те же правила, что во фронтенде (src/constants/validation.ts): email или короткий логин.
+// Same rules as the frontend (src/constants/validation.ts): an email or a short login.
 var (
 	emailRe      = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 	localLoginRe = regexp.MustCompile(`^[a-zA-Z0-9._-]{2,64}$`)
@@ -23,12 +23,12 @@ var (
 
 const (
 	minPasswordLen = 8
-	maxPasswordLen = 72 // bcrypt учитывает только первые 72 байта
+	maxPasswordLen = 72 // bcrypt only uses the first 72 bytes
 	maxLoginLen    = 254
 )
 
-// dummyHash — с ним сверяем пароль, если логина нет: ответ приходит так же долго,
-// и по времени нельзя узнать, зарегистрирован ли email.
+// dummyHash is checked when the login does not exist, so the response takes as long
+// and timing does not reveal whether an email is registered.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("cardlesson-dummy-password"), bcrypt.DefaultCost)
 
 type credentials struct {
@@ -52,7 +52,6 @@ func toUserJSON(u store.User) userJSON {
 	return userJSON{ID: u.ID, Email: u.Login, Name: name}
 }
 
-// NormalizeLogin приводит логин к виду, в котором он хранится: без пробелов по краям, в нижнем регистре.
 func NormalizeLogin(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 func validateCredentials(c credentials) (string, string) {
@@ -69,7 +68,6 @@ func validateCredentials(c credentials) (string, string) {
 	return login, ""
 }
 
-// ValidatePassword — пустая строка, если пароль подходит, иначе текст ошибки.
 func ValidatePassword(p string) string {
 	switch {
 	case p == "":
@@ -82,7 +80,6 @@ func ValidatePassword(p string) string {
 	return ""
 }
 
-// HashPassword — bcrypt-хеш для хранения в базе.
 func HashPassword(p string) (string, error) {
 	h, err := bcrypt.GenerateFromPassword([]byte(p), bcrypt.DefaultCost)
 	return string(h), err
@@ -175,8 +172,8 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, toUserJSON(currentUser(r)))
 }
 
-// newToken — 32 случайных байта; в базе хранится только SHA-256 от токена,
-// так что утечка базы не даёт войти под чужой сессией.
+// newToken returns 32 random bytes. The database keeps only their SHA-256,
+// so a leaked database does not let anyone use someone else's session.
 func newToken() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {

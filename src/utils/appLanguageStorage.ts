@@ -21,7 +21,7 @@ export const getAppLanguage = (): Lang => {
       return normalizeAppLanguage(stored);
     }
   } catch (error) {
-    console.error('Ошибка получения языка приложения:', error);
+    console.error('Failed to read app language:', error);
   }
 
   return 'en';
@@ -41,7 +41,7 @@ export const saveAppLanguage = (language: Lang): void => {
 
     localStorage.setItem(storageKey, language);
   } catch (error) {
-    console.error('Ошибка сохранения языка приложения:', error);
+    console.error('Failed to save app language:', error);
     throw error;
   }
 };

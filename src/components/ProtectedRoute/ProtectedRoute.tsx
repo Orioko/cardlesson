@@ -6,7 +6,6 @@ interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-// Следит за входом: если сессия истекла (сервер ответил 401), уводит на страницу входа.
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const [user, setUser] = useState<LocalUser | null>(() => getCurrentUser());
 

@@ -12,11 +12,11 @@ interface WordsProviderProps {
 export const WordsProvider = ({ children }: WordsProviderProps) => {
   const [words, setWords] = useState<WordData[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  // Номер последнего запроса: ответ на устаревший запрос (например, от прошлого профиля) отбрасывается.
+  // Number of the latest request: a response to a stale one (for example, from the previous profile) is dropped.
   const requestIdRef = useRef(0);
 
-  // silent — фоновое обновление после изменений: без экрана загрузки, чтобы страницы
-  // (таймер, проверка) не сбрасывали свой прогресс. Полная загрузка — только при входе и смене профиля.
+  // silent is a background refresh after changes: no loading screen, so pages
+  // (timer, spelling) keep their progress. A full load happens only on sign-in and profile switch.
   const loadWords = useCallback(async (silent: boolean) => {
     const requestId = ++requestIdRef.current;
     if (!getUserId()) {
@@ -34,8 +34,7 @@ export const WordsProvider = ({ children }: WordsProviderProps) => {
         setWords(loadedWords);
       }
     } catch (error) {
-      console.error('Ошибка загрузки слов:', error);
-      // при фоновом обновлении оставляем то, что уже показано
+      console.error('Failed to load words:', error);
       if (requestId === requestIdRef.current && !silent) {
         setWords([]);
       }
@@ -57,7 +56,6 @@ export const WordsProvider = ({ children }: WordsProviderProps) => {
 
   const refreshWords = useCallback(() => loadWords(true), [loadWords]);
 
-  // Изменения, сделанные без связи, досылаются в фоне; после этого — свежий словарь с сервера.
   useEffect(() => {
     const stop = startBackgroundSync();
     const offSynced = onSynced(() => void loadWords(true));

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../app/navigation/types';
-import { dismissOfflineBanner, useOfflineBanner } from '../shared/api/connectivity';
+import { dismissOfflineBanner } from '../../../shared/api/connectivity';
+import { useOfflineBanner } from '../shared/api/useOfflineBanner';
 import { theme } from '../shared/theme/theme';
 import { QuickNav } from './QuickNav';
 
@@ -18,8 +19,8 @@ export const AppScreen = ({ children, currentScreen }: AppScreenProps) => {
   const showOfflineBanner = useOfflineBanner();
 
   return (
-    // Сверху отступ под вырез экрана уже даёт системная шапка навигатора,
-    // поэтому здесь безопасная зона только по бокам и снизу — иначе отступ сверху двойной.
+    // The navigator header already handles the top inset,
+    // so the safe area here covers only the sides and the bottom; otherwise the top gap doubles.
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <View style={styles.container}>
         {showOfflineBanner ? (

@@ -5,13 +5,11 @@ import {
   type KeyValueStorage,
   type WordsTransport,
 } from '../../shared/sync/offlineWords';
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError, isNetworkError } from '../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getUserId } from '../api/session';
-import { ERROR_MESSAGES } from '../constants/errors';
-import type { Word, WordInput } from '../types/word';
-
-// Словарь работает и без сети: изменения сохраняются в браузере и уходят на сервер,
-// когда появляется связь (см. shared/sync/offlineWords.ts).
+import { ERROR_MESSAGES } from '../../shared/constants/errors';
+import type { Word, WordInput } from '../../shared/types/word';
 
 const storage: KeyValueStorage = {
   get: async <T>(key: string) => {
@@ -26,14 +24,14 @@ const storage: KeyValueStorage = {
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (error) {
-      console.error('Не удалось сохранить словарь в браузере:', error);
+      console.error('Failed to save dictionary in the browser:', error);
     }
   },
   remove: async (key) => {
     try {
       localStorage.removeItem(key);
     } catch {
-      // нечего делать
+      // localStorage is unavailable, so there is nothing to remove
     }
   },
 };
@@ -45,12 +43,8 @@ const transport: WordsTransport = {
   remove: (id) => apiRequest<void>('DELETE', `/api/words/${encodeURIComponent(id)}`),
 };
 
-export const isNetworkError = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === 0;
-
 const engines = new Map<string, OfflineWords>();
 
-// wordsSync — офлайн-словарь текущего пользователя (у каждого профиля своя очередь).
 export const wordsSync = (): OfflineWords => {
   const userId = getUserId();
   if (!userId) {
@@ -70,7 +64,6 @@ export const wordsSync = (): OfflineWords => {
   return engine;
 };
 
-// Ошибки переводим в те, что фронтенд уже умеет показывать (isDuplicateWordError и т.п.).
 const mapError = (error: unknown): never => {
   if (
     error instanceof DuplicateWordError ||
@@ -87,7 +80,6 @@ const mapError = (error: unknown): never => {
   throw error;
 };
 
-// fetchWords — словарь для экрана: со связью синхронизирует и берёт свежий, без связи — сохранённый.
 export const fetchWords = async (): Promise<Word[]> => wordsSync().fetch();
 
 export const addWord = async (wordData: WordInput): Promise<Word> => {
@@ -129,8 +121,7 @@ export interface ImportWordsResponse {
   words: Word[];
 }
 
-// Операции над всем словарём выполняет сервер, поэтому им нужна связь.
-// Сначала досылаем локальные изменения, чтобы сервер работал с актуальным словарём.
+// Local changes go first, so the server works with the current dictionary.
 const requireOnlineSync = async (): Promise<OfflineWords> => {
   const engine = wordsSync();
   if (!(await engine.flush())) {
@@ -139,7 +130,6 @@ const requireOnlineSync = async (): Promise<OfflineWords> => {
   return engine;
 };
 
-// importWords добавляет пачку слов одним запросом; дубли сервер пропускает сам.
 export const importWords = async (
   words: Array<Partial<Word> & { createdAt?: Word['createdAt'] }>
 ): Promise<ImportWordsResponse> => {

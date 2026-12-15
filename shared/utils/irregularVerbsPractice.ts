@@ -1,23 +1,48 @@
 import type { IrregularVerb } from '../constants/irregularVerbs';
 import { shuffleArray } from './repeatUtils';
 
-// Тренировка неправильных глаголов — общая логика для веба и мобильной версии.
-
 export type VerbForm = 'base' | 'past' | 'participle';
 
 export const VERB_FORMS: readonly VerbForm[] = ['base', 'past', 'participle'];
 
-// Сколько глаголов брать в тренировку; 0 — все.
+// How many verbs a session takes; 0 means all.
 export const VERB_SESSION_SIZES = [10, 20, 0] as const;
+
+export const VERB_FORM_LABEL_KEYS: Record<VerbForm, string> = {
+  base: 'verbFormBase',
+  past: 'verbFormPast',
+  participle: 'verbFormParticiple',
+};
+
+export interface PracticeSettings {
+  forms: VerbForm[];
+  size: number;
+}
+
+export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = {
+  forms: ['past', 'participle'],
+  size: 10,
+};
+
+const isSessionSize = (value: unknown): value is number =>
+  VERB_SESSION_SIZES.some((size) => size === value);
+
+export const normalizePracticeSettings = (stored: unknown): PracticeSettings => {
+  const { forms, size } = (stored ?? {}) as { forms?: unknown; size?: unknown };
+  const validForms = Array.isArray(forms) ? VERB_FORMS.filter((form) => forms.includes(form)) : [];
+  return {
+    forms: validForms.length > 0 ? validForms : [...DEFAULT_PRACTICE_SETTINGS.forms],
+    size: isSessionSize(size) ? size : DEFAULT_PRACTICE_SETTINGS.size,
+  };
+};
 
 const normalize = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
-// Варианты формы: «was/were» → ['was', 'were'].
 export const getFormVariants = (expected: string): string[] =>
   expected.split('/').map(normalize).filter(Boolean);
 
-// isVerbFormCorrect засчитывает любой из вариантов, а также несколько вариантов сразу
-// («was/were», «was, were», «was or were») — если каждый из них правильный.
+// isVerbFormCorrect accepts any alternative, and several at once
+// ("was/were", "was, were", "was or were") as long as each of them is correct.
 export const isVerbFormCorrect = (answer: string, expected: string): boolean => {
   const variants = getFormVariants(expected);
   const parts = normalize(answer)
@@ -45,15 +70,14 @@ export const checkVerbAnswers = (
 export const isCheckPassed = (check: VerbCheck): boolean =>
   Object.values(check).every((ok) => ok === true);
 
-// Перевод глагола на языке интерфейса: корейский для корейского, иначе русский.
 export const getVerbTranslation = (verb: IrregularVerb, appLanguage: string): string =>
   appLanguage === 'ko' ? verb.ko : verb.ru;
 
 export interface VerbSession {
-  queue: IrregularVerb[]; // первый — текущий глагол; ошибка отправляет его в конец
+  queue: IrregularVerb[]; // the first one is the current verb; a mistake sends it to the end
   total: number;
   correctCount: number;
-  mistakes: IrregularVerb[]; // глаголы, в которых ошибались хотя бы раз
+  mistakes: IrregularVerb[];
 }
 
 export const createVerbSession = (verbs: readonly IrregularVerb[], size: number): VerbSession => {
@@ -62,7 +86,6 @@ export const createVerbSession = (verbs: readonly IrregularVerb[], size: number)
   return { queue, total: queue.length, correctCount: 0, mistakes: [] };
 };
 
-// answerVerbSession — следующий шаг тренировки после ответа на текущий глагол.
 export const answerVerbSession = (session: VerbSession, correct: boolean): VerbSession => {
   const [current, ...rest] = session.queue;
   if (!current) {
@@ -77,7 +100,6 @@ export const answerVerbSession = (session: VerbSession, correct: boolean): VerbS
   return { ...session, queue: [...rest, current], mistakes };
 };
 
-// searchVerbs — поиск для таблицы: по любой форме и переводу.
 export const searchVerbs = (
   verbs: readonly IrregularVerb[],
   query: string

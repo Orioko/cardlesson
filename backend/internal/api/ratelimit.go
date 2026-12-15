@@ -5,15 +5,13 @@ import (
 	"time"
 )
 
-// maxLimiterKeys — потолок числа отслеживаемых ключей: тысячи адресов при атаке не съедят память.
 const maxLimiterKeys = 50_000
 
-// rateLimiter — «ведро с токенами» на каждый ключ (IP или логин): не даёт перебирать пароли.
 type rateLimiter struct {
 	mu       sync.Mutex
 	buckets  map[string]*bucket
-	capacity float64       // сколько попыток можно сделать подряд
-	refill   time.Duration // за сколько восстанавливается одна попытка
+	capacity float64
+	refill   time.Duration // time to restore one attempt
 	now      func() time.Time
 }
 
@@ -31,7 +29,6 @@ func newRateLimiter(capacity int, refill time.Duration) *rateLimiter {
 	}
 }
 
-// Allow тратит одну попытку для key; false — попытки кончились, надо подождать.
 func (l *rateLimiter) Allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -41,7 +38,7 @@ func (l *rateLimiter) Allow(key string) bool {
 		if len(l.buckets) >= maxLimiterKeys {
 			l.cleanupLocked()
 			if len(l.buckets) >= maxLimiterKeys {
-				return false // под массовой атакой новых ключей не заводим — лучше отказать
+				return false // under a flood of new keys, refusing is safer than tracking more
 			}
 		}
 		b = &bucket{tokens: l.capacity, last: now}
@@ -56,7 +53,6 @@ func (l *rateLimiter) Allow(key string) bool {
 	return true
 }
 
-// Cleanup забывает IP, у которых ведро давно снова полное, чтобы карта не росла бесконечно.
 func (l *rateLimiter) Cleanup() {
 	l.mu.Lock()
 	defer l.mu.Unlock()

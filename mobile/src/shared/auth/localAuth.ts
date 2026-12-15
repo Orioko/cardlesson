@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import {
   emitUserChange,
   getCurrentUser,
@@ -22,7 +23,6 @@ interface AuthResponse {
   user: LocalUser;
 }
 
-// Вход в профиль: токен сохраняется, данные старой версии (без сервера) переносятся на сервер.
 const startSession = async ({ token, user }: AuthResponse): Promise<LocalUser> => {
   await saveAccount(user, token);
   await setCurrentUser(user);
@@ -52,19 +52,17 @@ export const register = async (email: string, password: string): Promise<LocalUs
   return startSession(resp);
 };
 
-// logout — «Выйти» (как и раньше): уйти на экран входа, оставив профиль в меню переключения.
 export const logout = async (): Promise<void> => {
   await setCurrentUser(null);
   emitUserChange(null);
 };
 
-// logoutAll — «Выйти из всех аккаунтов»: закрывает на сервере все сессии этого устройства.
 export const logoutAll = async (): Promise<void> => {
   for (const { user, token } of await getSavedAccounts()) {
     try {
       await apiRequest('POST', '/api/auth/logout', undefined, { token });
     } catch {
-      // сервер недоступен — токен истечёт сам
+      // the server is unreachable; the token will expire on its own
     }
     await removeAccount(user.id);
   }
@@ -72,12 +70,9 @@ export const logoutAll = async (): Promise<void> => {
   emitUserChange(null);
 };
 
-// Профили, в которые входили на этом устройстве (для меню переключения).
 export const getProfileAccounts = async (): Promise<{ id: string; email: string }[]> =>
   (await getSavedAccounts()).map((a) => ({ id: a.user.id, email: a.user.email ?? a.user.id }));
 
-// switchToRegisteredUser переключает профиль без пароля: токен сохранён с прошлого входа.
-// Если токен уже не действует, профиль убирается из списка — в него нужно войти заново.
 export const switchToRegisteredUser = async (userId: string): Promise<LocalUser> => {
   const account = (await getSavedAccounts()).find((a) => a.user.id === userId);
   if (!account) {

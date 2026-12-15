@@ -44,7 +44,7 @@ export const TimerScreen = () => {
   });
   const [repeatState, setRepeatState] = useState<RepeatState | null>(null);
   const [wordsCompleted, setWordsCompleted] = useState<Set<string>>(new Set());
-  // Рекорд сохраняется ровно один раз за запуск — в эффекте при переходе в isFinished.
+  // The record is saved exactly once per run, by the effect that sees isFinished.
   const recordSavedRef = useRef(false);
 
   useEffect(() => {
@@ -240,7 +240,6 @@ export const TimerScreen = () => {
       <Text style={styles.timerText}>{formatTime(timerState.timeLeft)}</Text>
       <SectionCard>
         <View style={styles.card}>
-          {/* лицо — русское слово (или первое заполненное), ниже — остальные переводы без пустых */}
           <Text style={styles.cardText}>{currentWord.ru || currentWord.en || currentWord.ko}</Text>
           <Text style={styles.cardSecondary}>
             {[currentWord.en, currentWord.ko]

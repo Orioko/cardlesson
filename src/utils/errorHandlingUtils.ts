@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from '../constants/errors';
+import { ERROR_MESSAGES } from '../../shared/constants/errors';
 
 export const isAuthenticationError = (error: unknown): boolean => {
   return error instanceof Error && error.message === ERROR_MESSAGES.USER_NOT_AUTHENTICATED;

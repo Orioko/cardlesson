@@ -1,12 +1,10 @@
-import i18n from '../../i18n';
+import i18n from '../i18n';
 import { getUserId } from '../api/session';
 import { fetchSettings, flushPendingSettings, type ServerSettings } from '../api/settingsApi';
 import { getAppLanguage } from './appLanguageStorage';
 import { setBackupReminderLocal } from './wordsBackup';
 import { getUserScopedStorageKey } from './userSettingsScope';
 
-// Настройки хранятся на сервере, а в localStorage лежит их копия:
-// экраны читают её синхронно (getSelectedLanguages и т.п.), как и раньше.
 export const writeLocalSettings = (settings: ServerSettings): void => {
   const appKey = getUserScopedStorageKey('app_language');
   const frontKey = getUserScopedStorageKey('front_card_language');
@@ -32,13 +30,12 @@ export const applyUserSettingsForCurrentUser = async (): Promise<void> => {
   }
 
   try {
-    // сначала дослать настройки, сохранённые без связи: они новее серверных
+    // settings saved offline go first: they are newer than the server ones
     if (await flushPendingSettings(userId)) {
       writeLocalSettings(await fetchSettings());
     }
   } catch (error) {
-    // нет связи с сервером — остаются настройки, сохранённые в браузере в прошлый раз
-    console.error('Не удалось загрузить настройки с сервера:', error);
+    console.error('Failed to load settings from server:', error);
   }
 
   const appLanguage = getAppLanguage();

@@ -1,13 +1,13 @@
 import type { Lang } from '../components/WordCard/types';
-import { ApiError, apiRequest } from './client';
+import { ApiError } from '../../shared/api/client';
+import { apiRequest } from './client';
 
 export interface ServerSettings {
   appLanguage: Lang;
   frontCardLanguage: Lang | null;
   selectedLanguages: Lang[];
-  // раз в неделю предлагать скачать резервную копию слов (только веб)
   backupReminder?: boolean;
-  // false — пользователь ещё не сохранял настройки, пришли значения по умолчанию
+  // false means the user has not saved settings yet and the values are defaults
   saved?: boolean;
 }
 
@@ -17,10 +17,8 @@ export const saveSettingsToServer = (
   settings: Omit<ServerSettings, 'saved'>
 ): Promise<ServerSettings> => apiRequest('PUT', '/api/settings', settings);
 
-// Настройки, сохранённые без связи, лежат в браузере и досылаются при её появлении.
 const pendingKey = (userId: string): string => `settings_pending_${userId}`;
 
-// saveSettings — сохранить на сервере, а без связи отложить до её появления.
 export const saveSettings = async (
   userId: string,
   settings: Omit<ServerSettings, 'saved'>
@@ -37,7 +35,6 @@ export const saveSettings = async (
   }
 };
 
-// flushPendingSettings — дослать настройки, сохранённые без связи. true — отложенных нет.
 export const flushPendingSettings = async (userId: string): Promise<boolean> => {
   const raw = localStorage.getItem(pendingKey(userId));
   if (!raw) {
@@ -47,6 +44,5 @@ export const flushPendingSettings = async (userId: string): Promise<boolean> => 
   return localStorage.getItem(pendingKey(userId)) === null;
 };
 
-// hasPendingSettings — есть ли настройки, сохранённые без связи.
 export const hasPendingSettings = (userId: string): boolean =>
   localStorage.getItem(pendingKey(userId)) !== null;

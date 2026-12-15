@@ -11,7 +11,7 @@ export const getFromLocalStorage = <T>(key: string): T | null => {
     const item = localStorage.getItem(key);
     return item ? (JSON.parse(item) as T) : null;
   } catch (error) {
-    console.error(`Ошибка чтения из localStorage (${key}):`, error);
+    console.error(`Failed to read localStorage (${key}):`, error);
     return null;
   }
 };
@@ -25,7 +25,7 @@ export const saveToLocalStorage = <T>(key: string, value: T): boolean => {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch (error) {
-    console.error(`Ошибка сохранения в localStorage (${key}):`, error);
+    console.error(`Failed to write localStorage (${key}):`, error);
     return false;
   }
 };
@@ -39,7 +39,7 @@ export const removeFromLocalStorage = (key: string): boolean => {
     localStorage.removeItem(key);
     return true;
   } catch (error) {
-    console.error(`Ошибка удаления из localStorage (${key}):`, error);
+    console.error(`Failed to remove from localStorage (${key}):`, error);
     return false;
   }
 };

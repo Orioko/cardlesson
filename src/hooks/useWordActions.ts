@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WordInput } from '../types/word';
+import type { WordInput } from '../../shared/types/word';
 import { getUserId } from '../utils/localAuth';
 import { deleteWord } from '../utils/wordsApi';
 
@@ -28,7 +28,6 @@ export const useWordActions = ({ onWordUpdated }: UseWordActionsProps = {}) => {
     const wordIdToDelete = deletingWordId;
     setDeletingWordId(null);
 
-    // Слово сразу пропадает из списка, а запрос идёт в фоне.
     if (onDeleteSuccess) {
       onDeleteSuccess(wordIdToDelete);
     }
@@ -36,9 +35,9 @@ export const useWordActions = ({ onWordUpdated }: UseWordActionsProps = {}) => {
     try {
       await deleteWord(wordIdToDelete);
     } catch (error) {
-      console.error('Ошибка удаления слова на сервере:', error);
+      console.error('Failed to delete word on server:', error);
     } finally {
-      // Перезагружаем словарь с сервера: при ошибке слово вернётся на место.
+      // Reload from the server: on failure the word comes back.
       if (onWordUpdated) {
         onWordUpdated();
       }

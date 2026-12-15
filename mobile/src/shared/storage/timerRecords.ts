@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../api/client';
+import { isNetworkError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getUserId } from '../api/session';
 import { getStorageItem, removeStorageItem, setStorageItem } from './asyncStorage';
 
@@ -11,12 +12,8 @@ export interface TimerRecord {
 const TIMER_DURATIONS = [1, 3, 5, 10] as const;
 const MAX_RECORDS_PER_DURATION = 5;
 
-// Без связи рекорды не теряются: копятся в очереди на устройстве и уходят на сервер,
-// как только он снова доступен. Последний ответ сервера тоже хранится — для показа офлайн.
 const pendingKey = (userId: string): string => `cardlesson_timer_pending_${userId}`;
 const cacheKey = (userId: string): string => `cardlesson_timer_cache_${userId}`;
-
-const isNetworkError = (error: unknown): boolean => error instanceof ApiError && error.status === 0;
 
 export const getTimerDurations = (): readonly number[] => {
   return TIMER_DURATIONS;
@@ -35,7 +32,7 @@ const groupByMinutes = (records: TimerRecord[]): Record<number, TimerRecord[]> =
   return result;
 };
 
-// Сервер хранит по 5 последних результатов на каждую длительность таймера.
+// The server keeps the last 5 results for each timer duration.
 export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> => {
   const userId = await getUserId();
   if (!userId) {
@@ -56,7 +53,6 @@ export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> 
   return groupByMinutes([...fromServer, ...pending]);
 };
 
-// flushPendingTimerRecords отправляет рекорды, набранные без сети.
 export const flushPendingTimerRecords = async (): Promise<void> => {
   const userId = await getUserId();
   if (!userId) {
@@ -69,7 +65,7 @@ export const flushPendingTimerRecords = async (): Promise<void> => {
       await apiRequest<void>('POST', '/api/timer-records', record);
     } catch (error) {
       if (!isNetworkError(error)) {
-        continue; // сервер отверг запись — повторять бессмысленно
+        continue; // the server rejected the record; retrying is pointless
       }
       left.push(record);
     }
@@ -95,7 +91,6 @@ export const saveTimerRecord = async (minutes: number, wordsCompleted: number): 
       await setStorageItem(pendingKey(userId), [...pending, record]);
       return;
     }
-    // таймер не должен ломаться из-за ошибок сервера
     console.warn('Failed to save timer record:', error);
   }
 };
@@ -110,7 +105,6 @@ export const clearTimerRecords = async (): Promise<void> => {
   await removeStorageItem(cacheKey(userId));
 };
 
-// hasPendingTimerRecords — есть ли рекорды, ещё не отправленные на сервер.
 export const hasPendingTimerRecords = async (): Promise<boolean> => {
   const userId = await getUserId();
   return (

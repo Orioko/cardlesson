@@ -15,7 +15,7 @@ import {
   initializeRepeatState,
   resetRepeatState,
   type RepeatState,
-} from '../../utils/repeatUtils';
+} from '../../../shared/utils/repeatUtils';
 import styles from './RepeatPage.module.scss';
 
 const RepeatPageContent = () => {
@@ -56,7 +56,6 @@ const RepeatPageContent = () => {
       onWordSaved: (updatedWord) => {
         const result = handleWordUpdate(updatedWord.id, updatedWord, repeatState);
         setRepeatState(result.newState);
-        // обновить общий список, чтобы правка была видна и в словаре
         void refreshWords();
       },
     });

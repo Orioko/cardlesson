@@ -5,7 +5,8 @@ import { OverlayPanel } from 'primereact/overlaypanel';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dismissOfflineBanner, useOfflineBanner } from '../../api/connectivity';
+import { dismissOfflineBanner } from '../../../shared/api/connectivity';
+import { useOfflineBanner } from '../../hooks/useOfflineBanner';
 import {
   getCurrentUser,
   getProfileAccounts,
@@ -42,8 +43,8 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
     return onAuthChange(setAuthUser);
   }, []);
 
-  // Шапка зафиксирована сверху, а её высота зависит от ширины экрана (кнопки переносятся).
-  // Реальная высота пишется в --header-height, и страницы отступают ровно на неё.
+  // The header is fixed at the top and its height depends on the screen width (buttons wrap).
+  // The real height goes into --header-height, and pages offset by exactly that much.
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) {
@@ -88,8 +89,7 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
     try {
       await switchToRegisteredUser(userId);
     } catch (error) {
-      // токен профиля истёк — он уже убран из списка, нужно войти в него заново
-      console.error('Ошибка смены профиля:', error);
+      console.error('Failed to switch profile:', error);
       setProfileAccounts(getProfileAccounts());
       window.alert(error instanceof Error ? error.message : 'Ошибка смены профиля');
     }
@@ -105,7 +105,7 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
       await logoutAll();
       navigate('/login');
     } catch (error) {
-      console.error('Ошибка выхода:', error);
+      console.error('Failed to sign out:', error);
     }
   };
 
@@ -195,7 +195,7 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
             />
           </div>
         </div>
-        {/* плашка внутри шапки: её высоту учитывает --header-height, контент не перекрывается */}
+        {/* The banner sits inside the header, so --header-height includes it and never covers content. */}
         {showOfflineBanner && (
           <div className={styles.offlineBanner} role="status">
             <span>

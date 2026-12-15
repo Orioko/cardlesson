@@ -61,6 +61,6 @@ export const migrateSharedLegacySettingsIfNeeded = (): void => {
 
     localStorage.setItem(LEGACY_SETTINGS_MIGRATED_KEY, '1');
   } catch (error) {
-    console.error('Ошибка миграции настроек:', error);
+    console.error('Failed to migrate settings:', error);
   }
 };

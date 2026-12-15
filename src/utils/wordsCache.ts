@@ -26,7 +26,7 @@ export const getWordsCacheTimestampKey = (userId: string): string => {
 export const saveWordsToCache = (userId: string, words: WordData[]): void => {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      console.warn('localStorage не доступен');
+      console.warn('localStorage is unavailable');
       return;
     }
     const cacheKey = getWordsCacheKey(userId);
@@ -34,7 +34,7 @@ export const saveWordsToCache = (userId: string, words: WordData[]): void => {
     localStorage.setItem(cacheKey, JSON.stringify(words));
     localStorage.setItem(timestampKey, Date.now().toString());
   } catch (error) {
-    console.error('Ошибка сохранения кэша:', error);
+    console.error('Failed to save words cache:', error);
   }
 };
 
@@ -49,7 +49,7 @@ export const loadWordsFromCache = (userId: string): WordData[] | null => {
       return JSON.parse(cachedData) as WordData[];
     }
   } catch (error) {
-    console.error('Ошибка загрузки кэша:', error);
+    console.error('Failed to load words cache:', error);
   }
   return null;
 };
@@ -59,6 +59,6 @@ export const removeWordFromCache = (userId: string, wordId: string): void => {
     const filteredWords = cachedWords.filter((w) => w.id !== wordId);
     saveWordsToCache(userId, filteredWords);
   } catch (error) {
-    console.error('Ошибка удаления слова из кэша:', error);
+    console.error('Failed to remove word from cache:', error);
   }
 };

@@ -17,8 +17,8 @@ export const useAuth = ({ onSuccess }: UseAuthProps = {}) => {
       return false;
     }
 
-    // Длину пароля проверяем только при регистрации: у старых аккаунтов пароль может быть короче
-    // нынешнего минимума, и войти они всё равно должны.
+    // Password length is checked only on sign-up: older accounts may have passwords shorter
+    // than the current minimum and must still be able to sign in.
     if (!password) {
       setError('Введите пароль');
       return false;

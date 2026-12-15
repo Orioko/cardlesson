@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Сборка из папки backend: docker build -t cardlesson-api .
+# Build from the backend folder: docker build -t cardlesson-api .
 
 FROM golang:1.27-alpine AS build
 WORKDIR /src

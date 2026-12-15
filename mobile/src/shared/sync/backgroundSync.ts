@@ -1,20 +1,17 @@
 import { AppState } from 'react-native';
 import { isWithinServerHours, RETRY_PENDING_MS } from '../../../../shared/constants/serverSchedule';
 import { fetchWords, wordsSync } from '../../api/wordsApi';
-import { isOffline, onReconnect } from '../api/connectivity';
+import { isOffline, onReconnect } from '../../../../shared/api/connectivity';
 import { getCurrentUser } from '../api/session';
 import { flushPendingSettings, hasPendingSettings } from '../storage/languageSettings';
 import { flushPendingTimerRecords, hasPendingTimerRecords } from '../storage/timerRecords';
 
-// Фоновая синхронизация: всё, что сделано без связи (слова, рекорды, настройки),
-// уходит на сервер при запуске, при возвращении приложения на экран, после изменений
-// и при восстановлении связи. Сервер по таймеру не опрашивается: повтор раз в RETRY_PENDING_MS
-// только если есть неотправленные изменения и сейчас часы его работы (см. serverSchedule).
+// The server is not polled: a retry every RETRY_PENDING_MS happens only with pending changes
+// and within server hours (see serverSchedule).
 
 let running: Promise<void> | null = null;
 const syncedListeners = new Set<() => void>();
 
-// onSynced — экран словаря перечитывает данные после фоновой синхронизации.
 export const onSynced = (listener: () => void): (() => void) => {
   syncedListeners.add(listener);
   return () => {
@@ -56,7 +53,6 @@ const hasPendingChanges = async (): Promise<boolean> => {
   );
 };
 
-// startBackgroundSync запускается один раз после входа; возвращает функцию остановки.
 export const startBackgroundSync = (): (() => void) => {
   void syncNow();
 

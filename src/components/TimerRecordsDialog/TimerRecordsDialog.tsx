@@ -22,7 +22,7 @@ const TimerRecordsDialog = ({ visible, onHide }: TimerRecordsDialogProps) => {
           setRecords(loaded);
         }
       })
-      .catch((error) => console.error('Не удалось загрузить рекорды:', error));
+      .catch((error) => console.error('Failed to load timer records:', error));
     return () => {
       cancelled = true;
     };
@@ -38,7 +38,7 @@ const TimerRecordsDialog = ({ visible, onHide }: TimerRecordsDialogProps) => {
         await clearTimerRecords();
         setRecords({});
       } catch (error) {
-        console.error('Не удалось очистить рекорды:', error);
+        console.error('Failed to clear timer records:', error);
       }
       onHide();
     }

@@ -1,5 +1,4 @@
-// Неправильные глаголы английского: три формы и перевод.
-// Если у формы два варианта, они записаны через «/» — засчитывается любой.
+// Alternatives of a form are separated by "/", and either one is accepted.
 export interface IrregularVerb {
   base: string;
   past: string;

@@ -1,4 +1,4 @@
-# Все текстовые файлы — с LF в репозитории и в рабочей копии (под это настроены prettier и eslint).
+# LF everywhere, in the repository and in working copies: Prettier and ESLint expect it.
 * text=auto eol=lf
 
 *.png binary

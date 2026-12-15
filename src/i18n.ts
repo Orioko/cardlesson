@@ -41,7 +41,7 @@ const initI18n = async () => {
         },
       });
   } catch (error) {
-    console.error('Ошибка инициализации i18n:', error);
+    console.error('Failed to initialize i18n:', error);
   }
 };
 

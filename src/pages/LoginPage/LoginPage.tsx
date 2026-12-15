@@ -29,7 +29,7 @@ const LoginPage = () => {
     const user = getCurrentUser();
     isAuthorized = Boolean(user);
   } catch (error) {
-    console.error('Ошибка проверки авторизации:', error);
+    console.error('Failed to check the session:', error);
   }
 
   if (isAuthorized) {
@@ -62,7 +62,7 @@ const LoginPage = () => {
       <div className={styles.loginContent}>
         <p className={styles.subtitle}>{t('loginSubtitle')}</p>
         {error && <Message severity="error" text={error} className={styles.message} />}
-        {/* настоящая форма: Enter отправляет её, менеджер паролей узнаёт поля входа */}
+        {/* A real form: Enter submits it and password managers recognize the sign-in fields. */}
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <InputText
             value={email}

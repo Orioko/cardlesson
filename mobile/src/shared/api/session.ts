@@ -1,5 +1,3 @@
-// Сессии входа на устройстве: текущий пользователь и токены всех профилей,
-// в которые входили на этом устройстве (для быстрого переключения профиля).
 import { ERROR_MESSAGES } from '../../../../shared/constants/errors';
 import { getStorageItem, removeStorageItem, setStorageItem } from '../storage/asyncStorage';
 
@@ -33,7 +31,7 @@ export const emitUserChange = (user: LocalUser | null): void => {
 export const getSavedAccounts = async (): Promise<SavedAccount[]> =>
   (await getStorageItem<SavedAccount[]>(ACCOUNTS_KEY)) ?? [];
 
-// getCurrentUser — пользователь с действующим токеном; вход старой версии без сервера не считается.
+// getCurrentUser returns the user with a valid token; a sign-in from the old serverless version does not count.
 export const getCurrentUser = async (): Promise<LocalUser | null> => {
   const user = await getStorageItem<LocalUser>(CURRENT_USER_KEY);
   if (!user) {
@@ -73,7 +71,6 @@ export const setCurrentUser = async (user: LocalUser | null): Promise<void> => {
   }
 };
 
-// expireCurrentSession — сервер ответил 401: токен просрочен или отозван, выходим из профиля.
 export const expireCurrentSession = async (): Promise<void> => {
   const user = await getStorageItem<LocalUser>(CURRENT_USER_KEY);
   if (!user) {
@@ -89,8 +86,7 @@ export const getUserId = async (): Promise<string | null> => {
   return user?.id ?? null;
 };
 
-// requireUserId — id вошедшего пользователя или ошибка «не авторизован».
-// Живёт здесь, а не в localAuth: модули данных (слова, рекорды) импортируют её без цикла
+// Lives here rather than in localAuth so that data modules (words, records) can import it without a cycle
 // localAuth → legacyMigration → wordsApi → localAuth.
 export const requireUserId = async (): Promise<string> => {
   const userId = await getUserId();

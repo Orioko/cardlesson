@@ -7,16 +7,14 @@ import (
 	"errors"
 )
 
-// Settings — языковые настройки профиля.
 type Settings struct {
 	AppLanguage       string
-	FrontCardLanguage *string // nil — сторона карточки выбирается случайно
+	FrontCardLanguage *string // nil means the card side is picked at random
 	SelectedLanguages []string
-	BackupReminder    bool  // напоминать раз в неделю скачать копию слов
-	UpdatedAt         int64 // 0 — пользователь ещё не сохранял настройки
+	BackupReminder    bool
+	UpdatedAt         int64 // 0 means the user has not saved settings yet
 }
 
-// GetSettings — сохранённые настройки; если их нет, ErrNotFound.
 func (s *Store) GetSettings(ctx context.Context, userID string) (Settings, error) {
 	var (
 		st    Settings
