@@ -25,7 +25,7 @@ const initApp = async () => {
 
     await Promise.race([i18nPromise, timeoutPromise]);
   } catch (error) {
-    console.error('Ошибка загрузки i18n:', error);
+    console.error('Failed to load i18n:', error);
   }
 
   root.render(
@@ -38,7 +38,7 @@ const initApp = async () => {
 };
 
 initApp().catch((error) => {
-  console.error('Критическая ошибка инициализации приложения:', error);
+  console.error('Failed to start the app:', error);
   const rootElement = document.getElementById('root');
   if (rootElement) {
     rootElement.innerHTML =

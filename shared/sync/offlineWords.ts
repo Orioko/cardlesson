@@ -1,15 +1,15 @@
-// Офлайн-словарь: изменения сразу видны на устройстве и копятся в очереди,
-// а когда есть связь, очередь по порядку уходит на сервер.
+// Offline dictionary: changes show up on the device at once and queue up,
+// and the queue reaches the server in order whenever there is a connection.
 //
-// Что видит экран = последняя копия словаря с сервера + очередь локальных изменений поверх неё.
+// What the screen shows = the last server copy of the dictionary + the queue of local changes on top.
 //
-// Правила синхронизации:
-//  - сетевая ошибка — останавливаемся, очередь ждёт связи (порядок изменений сохраняется);
-//  - сервер отверг изменение (слово удалено с другого устройства, дубль, неверные данные) —
-//    изменение отбрасываем: повторять его бессмысленно, сервер остаётся источником правды;
-//  - правки одного слова с разных устройств: побеждает последняя отправленная.
+// Sync rules:
+//  - a network error stops the flush and the queue waits for a connection (order is preserved);
+//  - a change the server rejects (word deleted on another device, duplicate, invalid data)
+//    is dropped: retrying is pointless and the server stays the source of truth;
+//  - edits of one word from different devices: the last one sent wins.
 //
-// Модуль не знает ни про fetch, ни про конкретное хранилище — их передают веб и мобилка.
+// The module knows nothing about fetch or storage: the web and mobile apps pass them in.
 import type { Word, WordInput } from '../types/word';
 
 export interface KeyValueStorage {
@@ -32,7 +32,7 @@ type Op = AddOp | UpdateOp | DeleteOp;
 
 interface QueueState {
   ops: Op[];
-  // временный id → id на сервере: экран мог запомнить временный id до синхронизации
+  // temporary id → server id: a screen may have kept the temporary id before sync
   idMap: Record<string, string>;
 }
 
@@ -60,7 +60,7 @@ export class OfflineNoDataError extends Error {
   }
 }
 
-// ---- сравнение слов: та же логика, что у сервера (backend/internal/dedupe) ----
+// Word comparison mirrors the server (backend/internal/dedupe).
 
 const pick = (main?: string, translation?: string): string =>
   (main || translation || '').trim().toLowerCase();
@@ -83,7 +83,7 @@ const applyPatch = <T extends Partial<Word>>(word: T, patch: Partial<Word>): T =
   translations: { ...word.translations, ...(patch.translations ?? {}) },
 });
 
-// убираем служебные поля, которые нельзя менять правкой
+// service fields that an edit must not change
 const cleanPatch = (patch: Partial<Word>): Partial<Word> => {
   const copy: Partial<Word> = { ...patch };
   delete copy.id;
@@ -98,7 +98,7 @@ const randomId = (): string =>
 export interface OfflineWordsOptions {
   storage: KeyValueStorage;
   transport: WordsTransport;
-  // true — запрос не дошёл до сервера (нет сети, таймаут); такие изменения ждут связи
+  // true means the request never reached the server (offline, timeout); such changes wait for a connection
   isNetworkError: (error: unknown) => boolean;
   cacheKey: string;
   queueKey: string;
@@ -108,7 +108,7 @@ export interface OfflineWordsOptions {
 export class OfflineWords {
   private readonly o: OfflineWordsOptions;
   private flushing: Promise<boolean> | null = null;
-  // все изменения очереди идут строго по одному: чтение-изменение-запись без гонок
+  // queue changes run strictly one at a time: read-modify-write without races
   private lock: Promise<unknown> = Promise.resolve();
   private inFlightOpId: string | null = null;
 
@@ -144,7 +144,7 @@ export class OfflineWords {
     }
   }
 
-  // Сколько изменений ещё не отправлено на сервер.
+  // Number of changes not yet sent to the server.
   async pendingCount(): Promise<number> {
     return (await this.readQueue()).ops.length;
   }
@@ -163,7 +163,7 @@ export class OfflineWords {
     return words;
   }
 
-  // view — словарь, каким его видит пользователь: копия с сервера + неотправленные изменения.
+  // view is the dictionary as the user sees it: the server copy plus unsent changes.
   async view(): Promise<Word[]> {
     return this.build((await this.snapshot()) ?? [], (await this.readQueue()).ops);
   }
@@ -204,8 +204,8 @@ export class OfflineWords {
       );
       const last = state.ops[state.ops.length - 1];
       if (pendingAdd) {
-        // слово ещё не на сервере — меняем его данные прямо в очереди
-        // (если оно как раз отправляется, flush заметит разницу и дошлёт правку)
+        // the word is not on the server yet, so its data changes right in the queue
+        // (if it is being sent right now, flush notices the difference and sends the edit)
         const { id: _drop, ...input } = applyPatch({ id: realId, ...pendingAdd.input }, clean);
         void _drop;
         pendingAdd.input = input as WordInput;
@@ -215,7 +215,7 @@ export class OfflineWords {
         last.id === realId &&
         last.opId !== this.inFlightOpId
       ) {
-        // несколько правок подряд склеиваем в одну
+        // consecutive edits merge into one
         last.patch = applyPatch(last.patch, clean);
       } else {
         state.ops.push({ opId: randomId(), kind: 'update', id: realId, patch: clean });
@@ -230,7 +230,7 @@ export class OfflineWords {
       const state = await this.readQueue();
       const realId = state.idMap[id] ?? id;
       const hadPendingAdd = state.ops.some((op) => op.kind === 'add' && op.localId === realId);
-      // все неотправленные изменения этого слова больше не нужны
+      // unsent changes of this word are no longer needed
       state.ops = state.ops.filter((op) =>
         op.kind === 'add' ? op.localId !== realId : op.id !== realId
       );
@@ -241,8 +241,8 @@ export class OfflineWords {
     });
   }
 
-  // flush отправляет очередь. true — всё на сервере, false — нет связи, очередь ждёт.
-  // Параллельные вызовы ждут один и тот же проход. Свежую копию словаря не берёт — это делает fetch().
+  // flush sends the queue. true means everything is on the server, false means offline and the queue waits.
+  // Concurrent calls share one pass. It does not fetch a fresh copy; fetch() does.
   flush(): Promise<boolean> {
     if (!this.flushing) {
       this.flushing = this.doFlush().finally(() => {
@@ -273,7 +273,7 @@ export class OfflineWords {
           this.inFlightOpId = null;
           return false;
         }
-        console.warn('Изменение словаря отклонено сервером и пропущено:', op, error);
+        console.warn('Dictionary change rejected by the server and skipped:', op, error);
       } finally {
         this.inFlightOpId = null;
       }
@@ -284,10 +284,10 @@ export class OfflineWords {
           state.idMap[op.localId] = createdId;
           const current = index === -1 ? null : (state.ops[index] as AddOp);
           if (!current) {
-            // пока слово отправлялось, его удалили — удаляем и на сервере
+            // the word was deleted while it was being sent, so delete it on the server too
             state.ops.push({ opId: randomId(), kind: 'delete', id: createdId });
           } else if (JSON.stringify(current.input) !== JSON.stringify(op.input)) {
-            // пока слово отправлялось, его поправили — досылаем правку
+            // the word was edited while it was being sent, so send the edit
             state.ops[index] = {
               opId: randomId(),
               kind: 'update',
@@ -297,7 +297,7 @@ export class OfflineWords {
           } else {
             state.ops.splice(index, 1);
           }
-          // правки, сделанные по временному id, переводим на настоящий
+          // edits made with the temporary id move to the real one
           for (const o of state.ops) {
             if (o.kind !== 'add' && o.id === op.localId) {
               o.id = createdId;
@@ -325,8 +325,8 @@ export class OfflineWords {
     }
   }
 
-  // fetch — словарь для экрана: отправляет очередь и берёт свежую копию с сервера,
-  // а без связи отдаёт сохранённую копию с локальными изменениями.
+  // fetch returns the dictionary for the screen: it sends the queue and takes a fresh server copy,
+  // and offline returns the saved copy with local changes.
   async fetch(): Promise<Word[]> {
     const synced = await this.flush();
     if (synced && (await this.refreshSnapshot())) {

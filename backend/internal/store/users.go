@@ -15,7 +15,7 @@ type User struct {
 	CreatedAt    int64
 }
 
-// CreateUser добавляет пользователя; занятый логин — ErrConflict.
+// CreateUser adds a user; a taken login is ErrConflict.
 func (s *Store) CreateUser(ctx context.Context, login, passwordHash string) (User, error) {
 	u := User{ID: newID("user_"), Login: login, PasswordHash: passwordHash, CreatedAt: nowMs()}
 	_, err := s.db.ExecContext(ctx,
@@ -52,7 +52,7 @@ func (s *Store) scanUser(row *sql.Row) (User, error) {
 	return u, err
 }
 
-// CreateSession сохраняет хеш токена (сам токен в базе не хранится).
+// CreateSession stores the token hash; the token itself never reaches the database.
 func (s *Store) CreateSession(ctx context.Context, tokenHash, userID string, ttl time.Duration) error {
 	now := nowMs()
 	_, err := s.db.ExecContext(ctx,
@@ -61,7 +61,7 @@ func (s *Store) CreateSession(ctx context.Context, tokenHash, userID string, ttl
 	return err
 }
 
-// UserBySession — владелец живой сессии; просроченная или неизвестная — ErrNotFound.
+// UserBySession returns the owner of a live session; an expired or unknown one is ErrNotFound.
 func (s *Store) UserBySession(ctx context.Context, tokenHash string) (User, error) {
 	return s.scanUser(s.db.QueryRowContext(ctx, `
 		SELECT u.id, u.login, u.password_hash, u.created_at
@@ -74,7 +74,7 @@ func (s *Store) DeleteSession(ctx context.Context, tokenHash string) error {
 	return err
 }
 
-// DeleteUserSessions закрывает все сессии пользователя (после смены пароля).
+// DeleteUserSessions closes all sessions of a user (after a password change).
 func (s *Store) DeleteUserSessions(ctx context.Context, userID string) error {
 	_, err := s.db.ExecContext(ctx, "DELETE FROM sessions WHERE user_id = ?", userID)
 	return err

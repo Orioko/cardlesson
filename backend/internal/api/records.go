@@ -14,7 +14,7 @@ type timerRecordJSON struct {
 	Date           int64 `json:"date"`
 }
 
-// listTimerRecords отдаёт рекорды в формате фронтенда: { "1": [...], "3": [...] }.
+// listTimerRecords returns records in the frontend format: { "1": [...], "3": [...] }.
 func (s *Server) listTimerRecords(w http.ResponseWriter, r *http.Request) {
 	records, err := s.store.ListTimerRecords(r.Context(), currentUser(r).ID)
 	if err != nil {
@@ -29,7 +29,7 @@ func (s *Server) listTimerRecords(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// addTimerRecord сохраняет результат. date можно передать при переносе старых рекордов из браузера.
+// addTimerRecord saves a result. date may be set when old records are migrated from the browser.
 func (s *Server) addTimerRecord(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Minutes        int   `json:"minutes"`
@@ -44,7 +44,7 @@ func (s *Server) addTimerRecord(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if in.Date > time.Now().Add(time.Hour).UnixMilli() {
-		in.Date = 0 // дата из будущего — ставим текущее время
+		in.Date = 0 // a date in the future becomes the current time
 	}
 	rec := store.TimerRecord{Minutes: in.Minutes, WordsCompleted: in.WordsCompleted, Date: in.Date}
 	if err := s.store.AddTimerRecord(r.Context(), currentUser(r).ID, rec); err != nil {

@@ -18,8 +18,8 @@ export const AppScreen = ({ children, currentScreen }: AppScreenProps) => {
   const showOfflineBanner = useOfflineBanner();
 
   return (
-    // Сверху отступ под вырез экрана уже даёт системная шапка навигатора,
-    // поэтому здесь безопасная зона только по бокам и снизу — иначе отступ сверху двойной.
+    // The navigator header already handles the top inset,
+    // so the safe area here covers only the sides and the bottom; otherwise the top gap doubles.
     <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
       <View style={styles.container}>
         {showOfflineBanner ? (

@@ -9,8 +9,8 @@ export interface TimerRecord {
 
 const MAX_RECORDS_PER_DURATION = 5;
 
-// Без связи рекорды не теряются: копятся в очереди в браузере и уходят на сервер,
-// как только он снова доступен. Последний ответ сервера тоже хранится — для показа офлайн.
+// Records survive offline: they queue in the browser and reach the server
+// as soon as it is reachable. The last server response is kept too, to show records offline.
 const pendingKey = (userId: string): string => `timer_records_pending_${userId}`;
 const cacheKey = (userId: string): string => `timer_records_cache_${userId}`;
 
@@ -34,7 +34,7 @@ const writeList = (key: string, list: TimerRecord[]): void => {
       localStorage.removeItem(key);
     }
   } catch {
-    // без localStorage просто не запоминаем
+    // without localStorage the records are simply not remembered
   }
 };
 
@@ -51,7 +51,7 @@ const groupByMinutes = (records: TimerRecord[]): Record<number, TimerRecord[]> =
   return result;
 };
 
-// Сервер хранит по 5 последних результатов на каждую длительность таймера.
+// The server keeps the last 5 results for each timer duration.
 export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> => {
   const userId = getUserId();
   if (!userId) {
@@ -71,7 +71,7 @@ export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> 
   return groupByMinutes([...fromServer, ...readList(pendingKey(userId))]);
 };
 
-// flushPendingTimerRecords отправляет рекорды, набранные без сети.
+// flushPendingTimerRecords sends records made offline.
 export const flushPendingTimerRecords = async (): Promise<void> => {
   const userId = getUserId();
   if (!userId) {
@@ -83,14 +83,14 @@ export const flushPendingTimerRecords = async (): Promise<void> => {
       await apiRequest<void>('POST', '/api/timer-records', record);
     } catch (error) {
       if (isNetworkError(error)) {
-        left.push(record); // сервер отверг запись — повторять бессмысленно, сеть — повторим
+        left.push(record); // only network errors are retried; a record the server rejected is dropped
       }
     }
   }
   writeList(pendingKey(userId), left);
 };
 
-// saveTimerRecord не ждёт ответа: таймер не должен зависать из-за сети.
+// saveTimerRecord does not wait for the response: the network must not stall the timer.
 export const saveTimerRecord = (minutes: number, wordsCompleted: number): void => {
   const userId = getUserId();
   if (!userId) {
@@ -102,7 +102,7 @@ export const saveTimerRecord = (minutes: number, wordsCompleted: number): void =
       writeList(pendingKey(userId), [...readList(pendingKey(userId)), record]);
       return;
     }
-    console.error('Не удалось сохранить рекорд:', error);
+    console.error('Failed to save timer record:', error);
   });
 };
 
@@ -116,7 +116,7 @@ export const clearTimerRecords = async (): Promise<void> => {
   writeList(cacheKey(userId), []);
 };
 
-// hasPendingTimerRecords — есть ли рекорды, ещё не отправленные на сервер.
+// hasPendingTimerRecords reports whether some records have not reached the server.
 export const hasPendingTimerRecords = (): boolean => {
   const userId = getUserId();
   return Boolean(userId) && readList(pendingKey(userId as string)).length > 0;

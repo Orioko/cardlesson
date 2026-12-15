@@ -29,7 +29,7 @@ const LoginPage = () => {
     const user = getCurrentUser();
     isAuthorized = Boolean(user);
   } catch (error) {
-    console.error('Ошибка проверки авторизации:', error);
+    console.error('Failed to check the session:', error);
   }
 
   if (isAuthorized) {

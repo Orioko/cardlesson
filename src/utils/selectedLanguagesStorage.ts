@@ -27,7 +27,7 @@ export const getSelectedLanguages = (): Lang[] => {
       }
     }
   } catch (error) {
-    console.error('Ошибка получения выбранных языков:', error);
+    console.error('Failed to read selected languages:', error);
   }
 
   return LANGS;
@@ -57,7 +57,7 @@ export const saveSelectedLanguages = (languages: Lang[]): void => {
     localStorage.setItem(storageKey, JSON.stringify(valid));
     window.dispatchEvent(new CustomEvent('selectedLanguagesChanged'));
   } catch (error) {
-    console.error('Ошибка сохранения выбранных языков:', error);
+    console.error('Failed to save selected languages:', error);
     throw error;
   }
 };

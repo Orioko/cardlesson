@@ -3,7 +3,7 @@ export interface GradientButtonProps {
   label: string;
   icon?: string;
   className?: string;
-  // submit — кнопка отправки формы (Enter в полях формы нажимает её)
+  // submit makes it the form submit button (Enter in the form fields presses it)
   type?: 'button' | 'submit';
   disabled?: boolean;
 }

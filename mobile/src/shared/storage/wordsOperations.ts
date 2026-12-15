@@ -87,7 +87,7 @@ const autoDistributeWords = (wordValues: { ru: string; en: string; ko: string })
   return result;
 };
 
-// Повторы ищет и удаляет сервер: из одинаковых слов остаётся самое новое.
+// The server finds and removes repeats; the newest of equal words stays.
 export const checkAndRemoveDuplicates = (): Promise<CheckDuplicatesResult> => dedupeWords();
 
 export const fixWordsLanguages = async (): Promise<FixWordsLanguagesResult> => {
@@ -191,7 +191,7 @@ export const importWordsFromPickedFile = async (): Promise<ImportResult | null> 
     });
   }
 
-  // Слова уходят на сервер одним запросом; дубли и слова меньше чем на двух языках он считает сам.
+  // Words go to the server in one request; it handles duplicates and words with fewer than two languages.
   const result = await importWords(prepared);
   return {
     addedCount: result.addedCount,

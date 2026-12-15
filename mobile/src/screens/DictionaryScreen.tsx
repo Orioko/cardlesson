@@ -210,7 +210,7 @@ export const DictionaryScreen = () => {
   useFocusEffect(
     useCallback(() => {
       void loadWordsData();
-      // после фоновой синхронизации — свежий словарь (с настоящими id новых слов)
+      // background sync is done: reload the dictionary with real ids for new words
       return onSynced(() => void loadWordsData());
     }, [loadWordsData])
   );
@@ -451,7 +451,7 @@ export const DictionaryScreen = () => {
         onFlip={() => handleToggleCardFlip(item.id)}
         onEdit={() => handleStartEditWord(item)}
         onDelete={() => {
-          // как и в вебе — удаление только после подтверждения
+          // as on the web, deleting needs a confirmation
           Alert.alert(t('confirmDeleteWord'), primaryText, [
             { text: t('cancel'), style: 'cancel' },
             {
@@ -707,8 +707,8 @@ const styles = StyleSheet.create({
     right: theme.spacing.sm,
     flexDirection: 'row',
     gap: theme.spacing.sm,
-    // На Android повёрнутые (rotateY) грани карточки рисуются отдельным слоем и перехватывали
-    // касания: «удалить» и «изменить» переворачивали карточку. Кнопки — явно поверх граней.
+    // On Android the rotated (rotateY) card faces render on a separate layer and caught touches:
+    // delete and edit flipped the card. The buttons sit explicitly above the faces.
     zIndex: 10,
     elevation: 10,
   },

@@ -262,10 +262,10 @@ $header-nav-strip-gap-sm: 8px;
   box-sizing: border-box;
 }
 
-// Адаптивность шапки:
-//  ≥1024 — кнопки с подписями в одну строку;
-//  721–1023 — одна строка, но навигация только иконками (шапка остаётся низкой);
-//  ≤720 — заголовок сверху, иконки под ним по центру; ≤400 — всё компактнее.
+// Header breakpoints:
+//  ≥1024: buttons with labels in one row;
+//  721–1023: one row with icon-only navigation, so the header stays low;
+//  ≤720: title on top, icons centered below; ≤400: everything more compact.
 @mixin icon-only-nav {
   .navButton {
     min-width: $header-nav-control-size;
@@ -336,7 +336,7 @@ $header-nav-strip-gap-sm: 8px;
   }
 }
 
-// Шапка без навигации (вход): заголовок и пара кнопок помещаются в одну строку на любой ширине.
+// Header without navigation (sign-in): the title and two buttons fit in one row at any width.
 @media (max-width: 720px) {
   .headerSimple .headerContent {
     flex-direction: row;
@@ -349,7 +349,7 @@ $header-nav-strip-gap-sm: 8px;
 }
 
 @media (max-width: 560px) {
-  // До 7 кнопок в строку на узком экране: делят ширину поровну, но не шире 44 px
+  // Up to 7 buttons per row on narrow screens: they share the width equally, but no wider than 44px
   .controls {
     flex-wrap: nowrap;
     gap: 8px;
@@ -373,7 +373,7 @@ $header-nav-strip-gap-sm: 8px;
     justify-content: center;
   }
 
-  // на узком экране у аватара хватает буквы, стрелка не помещается
+  // on narrow screens the avatar gets a letter and the arrow does not fit
   .profileMenuButton :global(.pi-chevron-down) {
     display: none;
   }

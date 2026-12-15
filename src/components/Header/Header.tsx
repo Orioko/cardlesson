@@ -42,8 +42,8 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
     return onAuthChange(setAuthUser);
   }, []);
 
-  // Шапка зафиксирована сверху, а её высота зависит от ширины экрана (кнопки переносятся).
-  // Реальная высота пишется в --header-height, и страницы отступают ровно на неё.
+  // The header is fixed at the top and its height depends on the screen width (buttons wrap).
+  // The real height goes into --header-height, and pages offset by exactly that much.
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) {
@@ -88,8 +88,8 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
     try {
       await switchToRegisteredUser(userId);
     } catch (error) {
-      // токен профиля истёк — он уже убран из списка, нужно войти в него заново
-      console.error('Ошибка смены профиля:', error);
+      // the profile token has expired: it is already off the list and the profile needs a new sign-in
+      console.error('Failed to switch profile:', error);
       setProfileAccounts(getProfileAccounts());
       window.alert(error instanceof Error ? error.message : 'Ошибка смены профиля');
     }
@@ -105,7 +105,7 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
       await logoutAll();
       navigate('/login');
     } catch (error) {
-      console.error('Ошибка выхода:', error);
+      console.error('Failed to sign out:', error);
     }
   };
 

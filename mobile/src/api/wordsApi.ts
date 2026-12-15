@@ -11,8 +11,8 @@ import { ApiError, apiRequest } from '../shared/api/client';
 import { requireUserId } from '../shared/api/session';
 import { getStorageItem, removeStorageItem, setStorageItem } from '../shared/storage/asyncStorage';
 
-// Словарь работает и без сети: изменения сохраняются на устройстве и уходят на сервер,
-// когда появляется связь (см. shared/sync/offlineWords.ts).
+// The dictionary works offline: changes are kept on the device and reach the server
+// once it is reachable (see shared/sync/offlineWords.ts).
 
 const storage: KeyValueStorage = {
   get: getStorageItem,
@@ -32,7 +32,7 @@ export const isNetworkError = (error: unknown): boolean =>
 
 const engines = new Map<string, OfflineWords>();
 
-// wordsSync — офлайн-словарь текущего пользователя (у каждого профиля своя очередь).
+// wordsSync is the offline dictionary of the current user; every profile has its own queue.
 export const wordsSync = async (): Promise<OfflineWords> => {
   const userId = await requireUserId();
   let engine = engines.get(userId);
@@ -49,7 +49,7 @@ export const wordsSync = async (): Promise<OfflineWords> => {
   return engine;
 };
 
-// Ошибки переводим в те, что экраны уже умеют показывать.
+// Errors are mapped to the ones the screens already know how to show.
 const mapError = (error: unknown): never => {
   if (
     error instanceof DuplicateWordError ||
@@ -66,7 +66,7 @@ const mapError = (error: unknown): never => {
   throw error;
 };
 
-// fetchWords — словарь для экрана: со связью синхронизирует и берёт свежий, без связи — сохранённый.
+// fetchWords syncs and returns a fresh dictionary when online, and the saved one when offline.
 export const fetchWords = async (): Promise<Word[]> => (await wordsSync()).fetch();
 
 export const addWord = async (wordData: WordInput): Promise<Word> => {
@@ -108,8 +108,8 @@ export interface ImportWordsResponse {
   words: Word[];
 }
 
-// Операции над всем словарём выполняет сервер, поэтому им нужна связь.
-// Сначала досылаем локальные изменения, чтобы сервер работал с актуальным словарём.
+// Operations on the whole dictionary run on the server, so they need a connection.
+// Local changes go first, so the server works with the current dictionary.
 const requireOnlineSync = async (): Promise<OfflineWords> => {
   const engine = await wordsSync();
   if (!(await engine.flush())) {
@@ -118,7 +118,7 @@ const requireOnlineSync = async (): Promise<OfflineWords> => {
   return engine;
 };
 
-// importWords добавляет пачку слов одним запросом; дубли сервер пропускает сам.
+// importWords sends a batch in one request; the server skips duplicates.
 export const importWords = async (words: Array<Partial<Word>>): Promise<ImportWordsResponse> => {
   const engine = await requireOnlineSync();
   const result = await apiRequest<ImportWordsResponse>('POST', '/api/words/import', { words });

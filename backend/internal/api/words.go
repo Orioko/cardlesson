@@ -12,7 +12,7 @@ import (
 	"cardlesson/internal/store"
 )
 
-const maxFieldLen = 300 // символов в одном поле слова
+const maxFieldLen = 300 // characters per word field
 
 type translationsJSON struct {
 	Ru string `json:"ru"`
@@ -20,7 +20,7 @@ type translationsJSON struct {
 	Ko string `json:"ko"`
 }
 
-// wordJSON — слово в том виде, в каком его ждёт фронтенд (тип Word из shared/types/word.ts).
+// wordJSON is a word in the shape the frontend expects (Word in shared/types/word.ts).
 type wordJSON struct {
 	ID           string           `json:"id"`
 	Ru           string           `json:"ru"`
@@ -31,8 +31,8 @@ type wordJSON struct {
 	CreatedAt    string           `json:"createdAt"`
 }
 
-// wordInput — новое слово. id, userId и createdAt принимаем, чтобы импорт файла,
-// выгруженного из приложения, проходил как есть, но id и userId сервер назначает сам.
+// wordInput is a new word. id, userId and createdAt are accepted so that a file exported from the app
+// imports as is, but the server assigns id and userId itself.
 type wordInput struct {
 	Ru           string            `json:"ru"`
 	En           string            `json:"en"`
@@ -43,7 +43,7 @@ type wordInput struct {
 	CreatedAt    json.RawMessage   `json:"createdAt"`
 }
 
-// wordPatch — частичное обновление: меняются только переданные поля.
+// wordPatch is a partial update: only the fields that are present change.
 type wordPatch struct {
 	Ru           *string `json:"ru"`
 	En           *string `json:"en"`
@@ -71,7 +71,7 @@ func dedupeValues(w store.Word) dedupe.Values {
 	return dedupe.Values{Ru: w.Ru, En: w.En, Ko: w.Ko, TrRu: w.TrRu, TrEn: w.TrEn, TrKo: w.TrKo}
 }
 
-// fromInput собирает слово из запроса; пустой перевод берётся из основного поля, как при импорте во фронтенде.
+// fromInput builds a word from a request; an empty translation falls back to the main field, as in the frontend import.
 func fromInput(in wordInput) store.Word {
 	w := store.Word{Ru: strings.TrimSpace(in.Ru), En: strings.TrimSpace(in.En), Ko: strings.TrimSpace(in.Ko)}
 	if in.Translations != nil {
@@ -93,7 +93,7 @@ func cmpOr(a, b string) string {
 	return b
 }
 
-// parseCreatedAt понимает ISO-строку и число миллисекунд; иначе 0 — время поставит база.
+// parseCreatedAt accepts an ISO string or milliseconds; anything else is 0 and the database sets the time.
 func parseCreatedAt(raw json.RawMessage) int64 {
 	if len(raw) == 0 {
 		return 0
@@ -111,7 +111,7 @@ func parseCreatedAt(raw json.RawMessage) int64 {
 	return 0
 }
 
-// validateWord — текст ошибки или пустая строка. Слово должно быть заполнено минимум на двух языках.
+// validateWord returns an error message or an empty string. A word needs at least two languages.
 func validateWord(w store.Word) string {
 	for _, v := range []string{w.Ru, w.En, w.Ko, w.TrRu, w.TrEn, w.TrKo} {
 		if utf8.RuneCountInString(v) > maxFieldLen {
@@ -144,8 +144,8 @@ func (s *Server) createWord(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	word := fromInput(in)
-	// Время создания можно передать: слово, добавленное офлайн, сохраняет дату добавления.
-	// Дату из будущего не принимаем — тогда время сервера.
+	// The creation time may be sent, so a word added offline keeps its date.
+	// A date in the future is replaced with the server time.
 	if word.CreatedAt > time.Now().Add(time.Hour).UnixMilli() {
 		word.CreatedAt = 0
 	}
@@ -193,8 +193,8 @@ type importResponse struct {
 	Words           []wordJSON `json:"words"`
 }
 
-// importWords добавляет пачку слов: дубли (с базой и внутри пачки) пропускаются,
-// слова меньше чем на двух языках считаются ошибками.
+// importWords adds a batch of words: duplicates of stored words and within the batch are skipped,
+// and words with fewer than two languages are reported as errors.
 func (s *Server) importWords(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
 	var req importRequest
@@ -292,10 +292,10 @@ type dedupeResponse struct {
 	UniqueWordsCount int `json:"uniqueWordsCount"`
 }
 
-// dedupeWords удаляет повторы в словаре; из одинаковых остаётся самое новое слово.
+// dedupeWords removes repeated words; the newest of equal words stays.
 func (s *Server) dedupeWords(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
-	words, err := s.store.ListWords(r.Context(), user.ID) // новые первыми
+	words, err := s.store.ListWords(r.Context(), user.ID) // newest first
 	if err != nil {
 		internalError(w, r, err)
 		return

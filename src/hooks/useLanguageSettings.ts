@@ -53,8 +53,8 @@ export const useLanguageSettings = (): UseLanguageSettingsReturn => {
       saveAppLanguage(appLanguage);
       setBackupReminderLocal(backupReminder);
       void i18n.changeLanguage(appLanguage);
-      // Локальная копия уже обновлена — экран меняется сразу, а на сервер настройки уходят в фоне
-      // (без связи — позже, когда она появится).
+      // The local copy is already updated, so the screen changes at once and the server gets the settings
+      // in the background (or later, when it is reachable).
       const userId = getUserId();
       if (userId) {
         saveSettings(userId, {
@@ -62,7 +62,7 @@ export const useLanguageSettings = (): UseLanguageSettingsReturn => {
           frontCardLanguage: frontCardLang,
           selectedLanguages: selectedLangs,
           backupReminder,
-        }).catch((error) => console.error('Не удалось сохранить настройки на сервере:', error));
+        }).catch((error) => console.error('Failed to save settings on server:', error));
       }
       return true;
     } catch {

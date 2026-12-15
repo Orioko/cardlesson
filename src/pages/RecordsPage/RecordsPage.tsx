@@ -31,14 +31,14 @@ const RecordsPage = () => {
     () =>
       getTimerRecords()
         .then(setRecords)
-        .catch((error) => console.error('Не удалось загрузить рекорды:', error)),
+        .catch((error) => console.error('Failed to load timer records:', error)),
     []
   );
 
   useEffect(() => {
     getTimerRecords()
       .then(setRecords)
-      .catch((error) => console.error('Не удалось загрузить рекорды:', error));
+      .catch((error) => console.error('Failed to load timer records:', error));
   }, []);
 
   const hasRecords = useMemo(() => Object.keys(records).length > 0, [records]);
@@ -47,7 +47,7 @@ const RecordsPage = () => {
     try {
       await clearTimerRecords();
     } catch (error) {
-      console.error('Не удалось очистить рекорды:', error);
+      console.error('Failed to clear timer records:', error);
     }
     await loadRecords();
   }, [loadRecords]);

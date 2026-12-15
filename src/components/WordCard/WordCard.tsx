@@ -48,8 +48,8 @@ const WordCard = ({
 
       const frontText = wordData[frontLang]?.trim() || '';
       const savedFrontLang = getFrontCardLanguage();
-      // Выбранного языка у слова нет: показываем пометку и само слово — по-русски,
-      // а если русского тоже нет, на любом заполненном языке.
+      // The word has no value in the chosen language: show a note and the word in Russian,
+      // or in any filled language if Russian is missing too.
       const fallbackWord =
         wordData.ru?.trim() || backEntries.find(([, value]) => Boolean(value))?.[1] || '';
 

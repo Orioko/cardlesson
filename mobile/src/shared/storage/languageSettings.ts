@@ -3,8 +3,8 @@ import { LANGS, type Lang } from '../../../../shared/types/lang';
 import { ApiError, apiRequest } from '../api/client';
 import { getStorageItem, removeStorageItem, setStorageItem } from './asyncStorage';
 
-// Настройки хранятся на сервере (общие с веб-версией), а в AsyncStorage лежит их копия —
-// экраны читают её, как и раньше.
+// Settings live on the server (shared with the web app), and AsyncStorage keeps a copy
+// that screens read as before.
 interface ServerSettings {
   appLanguage: Lang;
   frontCardLanguage: Lang | null;
@@ -76,11 +76,11 @@ export const saveAppLanguage = async (language: AppLanguage): Promise<void> => {
   await setStorageItem(APP_LANGUAGE_KEY, language);
 };
 
-// Настройки, сохранённые без связи, помечаются и уходят на сервер при её появлении.
+// Settings saved offline are flagged and reach the server once it is reachable.
 const SETTINGS_DIRTY_KEY = 'cardlesson_mobile_settings_dirty';
 
-// pushSettingsToServer отправляет локальные настройки на сервер (после «Сохранить» в настройках).
-// Без связи не падает: ставит отметку, и фоновая синхронизация дошлёт настройки позже.
+// pushSettingsToServer sends local settings to the server (after Save in settings).
+// Offline it does not fail: it sets the flag and background sync sends the settings later.
 export const pushSettingsToServer = async (): Promise<void> => {
   const [selectedLanguages, frontCardLanguage, appLanguage] = await Promise.all([
     getSelectedLanguages(),
@@ -99,17 +99,17 @@ export const pushSettingsToServer = async (): Promise<void> => {
   }
 };
 
-// flushPendingSettings — дослать настройки, сохранённые без связи.
+// flushPendingSettings sends settings saved offline.
 export const flushPendingSettings = async (): Promise<void> => {
   if (await getStorageItem<boolean>(SETTINGS_DIRTY_KEY)) {
     await pushSettingsToServer();
   }
 };
 
-// pullSettingsFromServer вызывается после входа: настройки профиля с сервера становятся локальными.
-// Если на сервере их ещё нет, туда уходят текущие настройки устройства.
+// pullSettingsFromServer runs after sign-in: the profile settings from the server become local.
+// If the server has none yet, the current device settings are sent there.
 export const pullSettingsFromServer = async (): Promise<void> => {
-  // есть неотправленные локальные настройки — они новее серверных
+  // unsent local settings are newer than the server ones
   if (await getStorageItem<boolean>(SETTINGS_DIRTY_KEY)) {
     await flushPendingSettings().catch(() => undefined);
     return;
@@ -122,7 +122,7 @@ export const pullSettingsFromServer = async (): Promise<void> => {
     }
     await setStorageItem(SELECTED_LANGUAGES_KEY, remote.selectedLanguages);
     await setStorageItem(FRONT_CARD_LANGUAGE_KEY, remote.frontCardLanguage);
-    // в мобильной версии интерфейс только на русском и английском
+    // the mobile interface is only in Russian and English
     if (remote.appLanguage === 'ru' || remote.appLanguage === 'en') {
       await setStorageItem(APP_LANGUAGE_KEY, remote.appLanguage);
       if (i18n.language !== remote.appLanguage) {
@@ -130,11 +130,11 @@ export const pullSettingsFromServer = async (): Promise<void> => {
       }
     }
   } catch (error) {
-    // нет связи — остаются настройки устройства
+    // offline: the device settings stay
     console.warn('Failed to load settings from server:', error);
   }
 };
 
-// hasPendingSettings — есть ли настройки, сохранённые без связи.
+// hasPendingSettings reports whether settings were saved offline.
 export const hasPendingSettings = async (): Promise<boolean> =>
   Boolean(await getStorageItem<boolean>(SETTINGS_DIRTY_KEY));

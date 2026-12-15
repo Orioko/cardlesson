@@ -11,7 +11,7 @@ import styles from './BackupReminder.module.scss';
 
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
-// BackupReminder раз в неделю предлагает скачать файл со словами, если это включено в настройках.
+// BackupReminder offers a weekly download of the words when it is enabled in settings.
 const BackupReminder = () => {
   const { t } = useTranslation();
   const { words, loading } = useWordsContext();
@@ -29,7 +29,7 @@ const BackupReminder = () => {
     };
   }, []);
 
-  // Пустой словарь сохранять незачем.
+  // An empty dictionary is not worth backing up.
   const visible = due && !loading && words.length > 0;
 
   return (

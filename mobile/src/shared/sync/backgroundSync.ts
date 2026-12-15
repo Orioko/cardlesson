@@ -6,15 +6,15 @@ import { getCurrentUser } from '../api/session';
 import { flushPendingSettings, hasPendingSettings } from '../storage/languageSettings';
 import { flushPendingTimerRecords, hasPendingTimerRecords } from '../storage/timerRecords';
 
-// Фоновая синхронизация: всё, что сделано без связи (слова, рекорды, настройки),
-// уходит на сервер при запуске, при возвращении приложения на экран, после изменений
-// и при восстановлении связи. Сервер по таймеру не опрашивается: повтор раз в RETRY_PENDING_MS
-// только если есть неотправленные изменения и сейчас часы его работы (см. serverSchedule).
+// Background sync: everything done offline (words, records, settings)
+// reaches the server on launch, when the app returns to the foreground, after changes
+// and when the connection comes back. The server is not polled: a retry every RETRY_PENDING_MS
+// happens only with pending changes and within server hours (see serverSchedule).
 
 let running: Promise<void> | null = null;
 const syncedListeners = new Set<() => void>();
 
-// onSynced — экран словаря перечитывает данные после фоновой синхронизации.
+// onSynced lets the dictionary screen reload after background sync.
 export const onSynced = (listener: () => void): (() => void) => {
   syncedListeners.add(listener);
   return () => {
@@ -56,7 +56,7 @@ const hasPendingChanges = async (): Promise<boolean> => {
   );
 };
 
-// startBackgroundSync запускается один раз после входа; возвращает функцию остановки.
+// startBackgroundSync runs once after sign-in and returns a function that stops it.
 export const startBackgroundSync = (): (() => void) => {
   void syncNow();
 

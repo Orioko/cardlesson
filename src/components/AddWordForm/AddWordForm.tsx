@@ -113,7 +113,7 @@ const AddWordForm = ({
         }
       }
     } catch (error) {
-      console.error('Ошибка сохранения слова:', error);
+      console.error('Failed to save word:', error);
 
       if (isDuplicateWordError(error)) {
         setError(t('duplicateWordError') || 'Такое слово уже существует в словаре');

@@ -28,7 +28,7 @@ func TestDailyKeepsOneCopyPerDayAndPrunes(t *testing.T) {
 		if err != nil || path == "" {
 			t.Fatalf("день %d: path=%q err=%v", i, path, err)
 		}
-		// повторный вызов в тот же день новую копию не делает
+		// a second call on the same day makes no new copy
 		if again, err := d.EnsureToday(ctx); err != nil || again != "" {
 			t.Fatalf("день %d повторно: path=%q err=%v", i, again, err)
 		}
@@ -48,7 +48,7 @@ func TestDailyKeepsOneCopyPerDayAndPrunes(t *testing.T) {
 		t.Fatalf("копии: %v, ждали %v", names, want)
 	}
 
-	// копия — рабочая база
+	// the copy is a working database
 	copyDB, err := store.Open(filepath.Join(d.Dir, want[2]))
 	if err != nil {
 		t.Fatalf("копия не открывается: %v", err)

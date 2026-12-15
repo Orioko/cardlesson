@@ -1,4 +1,4 @@
-// Тесты офлайн-словаря. Запуск: yarn test:shared (node --test, TypeScript без сборки).
+// Offline dictionary tests. Run with yarn test:shared (node --test, TypeScript without a build).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Word, WordInput } from '../types/word.ts';
@@ -26,7 +26,7 @@ class MemoryStorage implements KeyValueStorage {
 
 class NetworkError extends Error {}
 
-// Сервер в памяти, с переключателем «есть ли сеть» и задержкой ответа.
+// In-memory server with a network switch and a response delay.
 class FakeServer implements WordsTransport {
   words: Word[] = [];
   online = true;
@@ -106,14 +106,14 @@ describe('OfflineWords', () => {
   it('добавление, правка и удаление без сети видны сразу и доходят до сервера', async () => {
     const { server, sync } = setup();
     server.words = [{ id: 'srv_a', ...word('Дом', 'House') }];
-    await sync.fetch(); // копия с сервера
+    await sync.fetch(); // copy from the server
     server.online = false;
 
     const cat = await sync.add(word('Кот', 'Cat'));
     await sync.update(cat.id, { en: 'Kitty', translations: { ru: 'Кот', en: 'Kitty', ko: '' } });
     await sync.update('srv_a', { ru: 'Здание' });
     const dog = await sync.add(word('Собака', 'Dog'));
-    await sync.remove(dog.id); // так и не дошло до сервера — на сервер не попадёт вовсе
+    await sync.remove(dog.id); // never reached the server, so the server never sees it
 
     assert.deepEqual(names(await sync.fetch()), ['Здание', 'Кот']);
     assert.equal(await sync.pendingCount(), 2);
@@ -145,7 +145,7 @@ describe('OfflineWords', () => {
     server.online = false;
     await sync.update('srv_a', { ru: 'Здание' });
     await sync.add(word('Кот', 'Cat'));
-    server.words = []; // слово удалили с другого устройства
+    server.words = []; // the word was deleted on another device
     server.online = true;
     const words = await sync.fetch();
     assert.deepEqual(names(words), ['Кот']);
@@ -182,9 +182,9 @@ describe('OfflineWords', () => {
     server.online = true;
     let release!: () => void;
     server.gate = new Promise<void>((r) => (release = r));
-    const flushing = sync.flush(); // запрос «создать» висит на gate
+    const flushing = sync.flush(); // the create request is held at the gate
     await new Promise((r) => setTimeout(r, 5));
-    await sync.update(cat.id, { en: 'Kitty' }); // правка во время отправки
+    await sync.update(cat.id, { en: 'Kitty' }); // an edit while sending
     server.gate = null;
     release();
     await flushing;
@@ -217,7 +217,7 @@ describe('OfflineWords', () => {
     const cat = await sync.add(word('Кот', 'Cat'));
     server.online = true;
     await sync.fetch();
-    await sync.update(cat.id, { en: 'Kitty' }); // id ещё временный, как его запомнил экран
+    await sync.update(cat.id, { en: 'Kitty' }); // the id is still temporary, as the screen remembered it
     await sync.fetch();
     assert.equal(server.words[0].en, 'Kitty');
     assert.equal(server.words.length, 1);

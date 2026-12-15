@@ -1,2 +1,2 @@
-// Логика общая с мобильной версией и живёт в shared/; здесь — только реэкспорт для старых импортов.
+// Shared with the mobile app; the logic lives in shared/.
 export * from '../../shared/utils/repeatUtils';

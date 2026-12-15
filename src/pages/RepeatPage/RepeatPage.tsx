@@ -56,7 +56,7 @@ const RepeatPageContent = () => {
       onWordSaved: (updatedWord) => {
         const result = handleWordUpdate(updatedWord.id, updatedWord, repeatState);
         setRepeatState(result.newState);
-        // обновить общий список, чтобы правка была видна и в словаре
+        // refresh the shared list so the edit shows in the dictionary too
         void refreshWords();
       },
     });

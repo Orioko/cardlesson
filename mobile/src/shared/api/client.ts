@@ -2,13 +2,13 @@ import { ERROR_MESSAGES } from '../../../../shared/constants/errors';
 import { setOffline } from './connectivity';
 import { expireCurrentSession, getToken } from './session';
 
-// Без ответа за это время считаем, что связи нет (иначе без сети экран висит на загрузке).
+// No response within this time counts as offline; otherwise a screen hangs on loading without a network.
 const REQUEST_TIMEOUT_MS = 10_000;
-// 502/503/504 — ответ прокси без сервера, 530 — Cloudflare Tunnel без сервера.
+// 502/503/504 come from a proxy with no server behind it, 530 from a Cloudflare Tunnel with no server.
 const GATEWAY_DOWN_STATUSES = new Set([502, 503, 504, 530]);
 
-// Адрес Go-бэкенда задаётся при сборке: EXPO_PUBLIC_API_URL (см. mobile/.env.example).
-// На телефоне localhost — это сам телефон, поэтому для него нужен адрес компьютера в сети или сервера.
+// The Go backend URL is set at build time: EXPO_PUBLIC_API_URL (see mobile/.env.example).
+// On a phone localhost is the phone itself, so it needs the address of a computer on the network or a server.
 const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/+$/, '');
 
 export class ApiError extends Error {
@@ -24,9 +24,9 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  // false — запрос без токена (вход и регистрация)
+  // false sends the request without a token (sign-in and sign-up)
   auth?: boolean;
-  // токен другого профиля вместо текущего (проверка при переключении профиля)
+  // another profile's token instead of the current one (checked when switching profiles)
   token?: string;
 }
 
@@ -64,8 +64,8 @@ export const apiRequest = async <T>(
   } finally {
     clearTimeout(timer);
   }
-  // Сервер на ПК выключен, а туннель/прокси перед ним работает — это тоже «нет связи»,
-  // иначе неотправленные изменения посчитались бы отвергнутыми сервером и пропали.
+  // The PC server is off while the tunnel or proxy in front of it is up: this is also "offline",
+  // otherwise pending changes would count as rejected by the server and be lost.
   if (GATEWAY_DOWN_STATUSES.has(response.status)) {
     setOffline(true);
     throw new ApiError(0, 'network', 'Server is unavailable. Check your internet connection');
@@ -80,7 +80,7 @@ export const apiRequest = async <T>(
   try {
     data = await response.json();
   } catch {
-    // тело не JSON — например, ошибка прокси
+    // the body is not JSON, for example a proxy error
   }
 
   if (!response.ok) {

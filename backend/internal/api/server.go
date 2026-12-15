@@ -1,4 +1,4 @@
-// Package api — HTTP API CardLesson: вход, слова, настройки и рекорды таймера.
+// Package api implements the CardLesson HTTP API: sign-in, words, settings and timer records.
 package api
 
 import (
@@ -11,9 +11,9 @@ import (
 )
 
 const (
-	smallBody  = 64 << 10 // обычные запросы
-	importBody = 8 << 20  // импорт словаря из файла
-	maxWords   = 20000    // слов на одного пользователя
+	smallBody  = 64 << 10 // regular requests
+	importBody = 8 << 20  // dictionary import from a file
+	maxWords   = 20000    // words per user
 )
 
 type Server struct {
@@ -27,10 +27,10 @@ func New(cfg config.Config, st *store.Store) *Server {
 	return &Server{
 		cfg:   cfg,
 		store: st,
-		// 10 попыток входа подряд с одного IP, дальше одна попытка в 6 секунд
+		// 10 sign-in attempts in a row per IP, then one every 6 seconds,
 		authLimit: newRateLimiter(10, 6*time.Second),
-		// и не больше 20 попыток подряд на один логин с любых адресов, дальше одна в 30 секунд:
-		// перебор пароля конкретного аккаунта через множество IP упирается в этот лимит
+		// and at most 20 in a row per login from any address, then one every 30 seconds:
+		// guessing the password of one account from many IPs runs into this limit
 		loginLimit: newRateLimiter(20, 30*time.Second),
 	}
 }
@@ -76,7 +76,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
-// RunMaintenance раз в час удаляет просроченные сессии и чистит счётчики попыток входа.
+// RunMaintenance removes expired sessions and resets sign-in limits once an hour.
 func (s *Server) RunMaintenance(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()

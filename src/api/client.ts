@@ -2,12 +2,12 @@ import { ERROR_MESSAGES } from '../constants/errors';
 import { setOffline } from './connectivity';
 import { expireCurrentSession, getToken } from './session';
 
-// Без ответа за это время считаем, что связи нет.
+// No response within this time counts as offline.
 const REQUEST_TIMEOUT_MS = 10_000;
-// 502/503/504 — ответ прокси без сервера, 530 — Cloudflare Tunnel без сервера.
+// 502/503/504 come from a proxy with no server behind it, 530 from a Cloudflare Tunnel with no server.
 const GATEWAY_DOWN_STATUSES = new Set([502, 503, 504, 530]);
 
-// Адрес Go-бэкенда: VITE_API_URL при сборке (см. .env.example), локально — http://localhost:8080.
+// Go backend URL: VITE_API_URL at build time (see .env.example), http://localhost:8080 locally.
 const API_URL = (
   (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:8080'
 ).replace(/\/+$/, '');
@@ -25,9 +25,9 @@ export class ApiError extends Error {
 }
 
 interface RequestOptions {
-  // false — запрос без токена (вход и регистрация)
+  // false sends the request without a token (sign-in and sign-up)
   auth?: boolean;
-  // токен другого профиля вместо текущего (проверка при переключении профиля)
+  // another profile's token instead of the current one (checked when switching profiles)
   token?: string;
 }
 
@@ -65,8 +65,8 @@ export const apiRequest = async <T>(
   } finally {
     clearTimeout(timer);
   }
-  // Сервер на ПК выключен, а туннель/прокси перед ним работает — это тоже «нет связи»,
-  // иначе неотправленные изменения посчитались бы отвергнутыми сервером и пропали.
+  // The PC server is off while the tunnel or proxy in front of it is up: this is also "offline",
+  // otherwise pending changes would count as rejected by the server and be lost.
   if (GATEWAY_DOWN_STATUSES.has(response.status)) {
     setOffline(true);
     throw new ApiError(0, 'network', 'Сервер недоступен. Проверьте подключение к интернету');
@@ -81,7 +81,7 @@ export const apiRequest = async <T>(
   try {
     data = await response.json();
   } catch {
-    // тело не JSON — например, ошибка прокси; ниже вернём общий текст
+    // the body is not JSON, for example a proxy error; a generic message follows below
   }
 
   if (!response.ok) {

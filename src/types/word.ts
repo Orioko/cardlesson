@@ -1,2 +1,2 @@
-// Типы слова общие с мобильной версией и живут в shared/; здесь — только реэкспорт.
+// Word types are shared with the mobile app and live in shared/.
 export * from '../../shared/types/word';

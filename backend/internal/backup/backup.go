@@ -1,4 +1,4 @@
-// Package backup — ежедневные копии базы на сервере.
+// Package backup keeps daily copies of the database on the server.
 package backup
 
 import (
@@ -17,12 +17,12 @@ const (
 	suffix = ".db"
 )
 
-// Snapshotter — то, что умеет делать целостную копию базы (store.Store.Backup).
+// Snapshotter makes a consistent copy of the database (store.Store.Backup).
 type Snapshotter interface {
 	Backup(ctx context.Context, dest string) error
 }
 
-// Daily раз в день кладёт копию базы в dir (cardlesson-ГГГГ-ММ-ДД.db) и хранит последние keep штук.
+// Daily puts a copy of the database into dir once a day (cardlesson-YYYY-MM-DD.db) and keeps the last keep copies.
 type Daily struct {
 	Store Snapshotter
 	Dir   string
@@ -30,7 +30,7 @@ type Daily struct {
 	Now   func() time.Time
 }
 
-// Run проверяет раз в час, есть ли копия за сегодня, пока ctx не отменён.
+// Run checks every hour whether a copy for today exists, until ctx is cancelled.
 func (d *Daily) Run(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
@@ -48,8 +48,8 @@ func (d *Daily) Run(ctx context.Context) {
 	}
 }
 
-// EnsureToday делает копию за сегодня, если её ещё нет, и удаляет лишние старые.
-// Возвращает путь новой копии или "", если копия за сегодня уже была.
+// EnsureToday makes a copy for today unless it exists and removes the extra old ones.
+// It returns the path of the new copy, or "" if today already had one.
 func (d *Daily) EnsureToday(ctx context.Context) (string, error) {
 	if err := os.MkdirAll(d.Dir, 0o750); err != nil {
 		return "", fmt.Errorf("папка бэкапов: %w", err)
@@ -62,7 +62,7 @@ func (d *Daily) EnsureToday(ctx context.Context) (string, error) {
 	if _, err := os.Stat(path); err == nil {
 		return "", d.prune()
 	}
-	// Пишем во временный файл и переименовываем: недописанная копия не выдаст себя за готовую.
+	// Write to a temporary file and rename it, so an unfinished copy never looks complete.
 	tmp := path + ".tmp"
 	os.Remove(tmp)
 	if err := d.Store.Backup(ctx, tmp); err != nil {
@@ -86,7 +86,7 @@ func (d *Daily) prune() error {
 			files = append(files, e.Name())
 		}
 	}
-	slices.Sort(files) // дата в имени: по алфавиту = по времени
+	slices.Sort(files) // the date is in the name, so alphabetical order is chronological
 	for len(files) > d.Keep {
 		if err := os.Remove(filepath.Join(d.Dir, files[0])); err != nil {
 			return err

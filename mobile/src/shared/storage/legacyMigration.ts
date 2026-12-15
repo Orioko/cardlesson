@@ -5,9 +5,9 @@ import type { LocalUser } from '../api/session';
 import { getStorageItem, setStorageItem } from './asyncStorage';
 import { getLegacyUsers } from './userStorage';
 
-// До появления сервера профили, слова и рекорды жили только в AsyncStorage.
-// При первом входе с тем же email всё это переносится на сервер.
-// Старые данные не удаляются — остаются запасной копией.
+// Before the server, profiles, words and records lived only in AsyncStorage.
+// The first sign-in with the same email moves all of it to the server.
+// The old data stays as a fallback copy.
 const MIGRATED_KEY_PREFIX = 'cardlesson_legacy_migrated_';
 
 interface LegacyRecord {
@@ -56,7 +56,7 @@ export const migrateLegacyData = async (user: LocalUser): Promise<void> => {
 
     await setStorageItem(MIGRATED_KEY_PREFIX + legacy.id, Date.now());
   } catch (error) {
-    // перенос повторится при следующем входе; дубли слов сервер пропустит
+    // the migration retries on the next sign-in; the server skips duplicate words
     console.warn('Failed to move local data to server:', error);
   }
 };

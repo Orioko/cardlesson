@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react';
 
-// Связь с сервером: client.ts отмечает каждый удачный и неудачный запрос,
-// данные без связи берутся из сохранённой копии.
+// Server reachability: client.ts reports every successful and failed request,
+// and data comes from the saved copy while offline.
 //
-// Плашка «нет связи» не должна мешать: она появляется, когда связь пропала,
-// сама скрывается через BANNER_AUTO_HIDE_MS или по крестику и снова показывается,
-// только если связь вернулась и опять пропала (а не на каждом экране).
+// The offline banner should not get in the way: it appears when the connection drops,
+// hides after BANNER_AUTO_HIDE_MS or on close, and shows again
+// only after the connection comes back and drops again, not on every screen.
 const BANNER_AUTO_HIDE_MS = 6000;
 
 let offline = false;
@@ -28,7 +28,7 @@ const hideBanner = (): void => {
 
 const reconnectListeners = new Set<() => void>();
 
-// onReconnect — вызвать при восстановлении связи (для фоновой синхронизации).
+// onReconnect subscribes to the connection coming back (used by background sync).
 export const onReconnect = (listener: () => void): (() => void) => {
   reconnectListeners.add(listener);
   return () => {

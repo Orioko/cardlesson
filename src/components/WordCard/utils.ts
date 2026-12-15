@@ -49,8 +49,8 @@ export const getFrontLanguage = (
 
   const savedFrontLang = getFrontCardLanguage();
 
-  // Выбранный язык лицевой стороны возвращаем, даже если у слова его нет:
-  // карточка покажет пометку «перевод не указан» (см. WordCard).
+  // The chosen front language is returned even when the word lacks it:
+  // the card then shows a "no translation" note (see WordCard).
   if (savedFrontLang !== null) {
     return savedFrontLang;
   }

@@ -5,8 +5,8 @@ import { getAppLanguage } from './appLanguageStorage';
 import { setBackupReminderLocal } from './wordsBackup';
 import { getUserScopedStorageKey } from './userSettingsScope';
 
-// Настройки хранятся на сервере, а в localStorage лежит их копия:
-// экраны читают её синхронно (getSelectedLanguages и т.п.), как и раньше.
+// Settings live on the server, and localStorage keeps a copy
+// that screens read synchronously (getSelectedLanguages and the like), as before.
 export const writeLocalSettings = (settings: ServerSettings): void => {
   const appKey = getUserScopedStorageKey('app_language');
   const frontKey = getUserScopedStorageKey('front_card_language');
@@ -32,13 +32,13 @@ export const applyUserSettingsForCurrentUser = async (): Promise<void> => {
   }
 
   try {
-    // сначала дослать настройки, сохранённые без связи: они новее серверных
+    // settings saved offline go first: they are newer than the server ones
     if (await flushPendingSettings(userId)) {
       writeLocalSettings(await fetchSettings());
     }
   } catch (error) {
-    // нет связи с сервером — остаются настройки, сохранённые в браузере в прошлый раз
-    console.error('Не удалось загрузить настройки с сервера:', error);
+    // the server is unreachable: the settings saved in the browser last time stay
+    console.error('Failed to load settings from server:', error);
   }
 
   const appLanguage = getAppLanguage();

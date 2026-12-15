@@ -10,8 +10,8 @@ import (
 
 var langs = []string{"ru", "en", "ko"}
 
-// settingsJSON — языковые настройки. saved=false — пользователь их ещё не сохранял,
-// пришли значения по умолчанию (по этому признаку фронтенд переносит старые настройки из браузера).
+// settingsJSON holds language settings. saved=false means the user has not saved them yet and the values
+// are defaults; the frontend uses it to migrate old settings from the browser.
 type settingsJSON struct {
 	AppLanguage       string   `json:"appLanguage"`
 	FrontCardLanguage *string  `json:"frontCardLanguage"`
@@ -51,7 +51,7 @@ type settingsInput struct {
 	AppLanguage       string   `json:"appLanguage"`
 	FrontCardLanguage *string  `json:"frontCardLanguage"`
 	SelectedLanguages []string `json:"selectedLanguages"`
-	// nil — поле не передано (мобильная версия его не знает): остаётся прежнее значение
+	// nil means the field was not sent (the mobile app does not know it), so the stored value stays
 	BackupReminder *bool `json:"backupReminder"`
 }
 

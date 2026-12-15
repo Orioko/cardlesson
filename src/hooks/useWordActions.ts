@@ -28,7 +28,7 @@ export const useWordActions = ({ onWordUpdated }: UseWordActionsProps = {}) => {
     const wordIdToDelete = deletingWordId;
     setDeletingWordId(null);
 
-    // Слово сразу пропадает из списка, а запрос идёт в фоне.
+    // The word leaves the list at once while the request runs in the background.
     if (onDeleteSuccess) {
       onDeleteSuccess(wordIdToDelete);
     }
@@ -36,9 +36,9 @@ export const useWordActions = ({ onWordUpdated }: UseWordActionsProps = {}) => {
     try {
       await deleteWord(wordIdToDelete);
     } catch (error) {
-      console.error('Ошибка удаления слова на сервере:', error);
+      console.error('Failed to delete word on server:', error);
     } finally {
-      // Перезагружаем словарь с сервера: при ошибке слово вернётся на место.
+      // Reload from the server: on failure the word comes back.
       if (onWordUpdated) {
         onWordUpdated();
       }

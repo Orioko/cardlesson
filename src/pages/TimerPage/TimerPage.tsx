@@ -50,7 +50,7 @@ const TimerPageContent = () => {
   });
   const [repeatState, setRepeatState] = useState<RepeatState | null>(null);
   const [wordsCompleted, setWordsCompleted] = useState<Set<string>>(new Set());
-  // Рекорд сохраняется ровно один раз за запуск таймера — в эффекте ниже, при переходе в isFinished.
+  // The record is saved exactly once per run, by the effect below that sees isFinished.
   const recordSavedRef = useRef(false);
 
   useEffect(() => {
@@ -149,7 +149,7 @@ const TimerPageContent = () => {
         }
         const result = handleWordUpdate(updatedWord.id, updatedWord, repeatState);
         setRepeatState(result.newState);
-        // обновить общий список, чтобы правка была видна и в словаре
+        // refresh the shared list so the edit shows in the dictionary too
         void refreshWords();
       },
     });
@@ -405,8 +405,8 @@ const TimerPage = () => {
     return <LoadingState title={t('timer')} containerClassName={styles.timerContainer} />;
   }
 
-  // Без key от списка слов: запущенный таймер держит свою очередь, и удаление или правка слова
-  // не должны сбрасывать его прогресс.
+  // No key from the word list: a running timer keeps its own queue, and deleting or editing a word
+  // must not reset its progress.
   return <TimerPageContent />;
 };
 

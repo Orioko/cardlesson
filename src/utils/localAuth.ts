@@ -24,7 +24,7 @@ interface AuthResponse {
 const toError = (error: unknown, fallback: string): Error =>
   error instanceof Error ? error : new Error(fallback);
 
-// Вход в профиль: токен сохраняется, данные старой версии (без сервера) переносятся на сервер.
+// Signing in stores the token and moves data of the old serverless version to the server.
 const startSession = async ({ token, user }: AuthResponse): Promise<LocalUser> => {
   saveAccount(user, token);
   setCurrentUser(user);
@@ -44,7 +44,7 @@ export const login = async (email: string, password: string): Promise<LocalUser>
     );
     return await startSession(resp);
   } catch (error) {
-    console.error('Ошибка входа:', error);
+    console.error('Failed to sign in:', error);
     throw toError(error, 'Ошибка входа');
   }
 };
@@ -59,26 +59,26 @@ export const register = async (email: string, password: string): Promise<LocalUs
     );
     return await startSession(resp);
   } catch (error) {
-    console.error('Ошибка регистрации:', error);
+    console.error('Failed to sign up:', error);
     throw toError(error, 'Ошибка регистрации');
   }
 };
 
-// logout — «Выйти» (как и раньше): уйти на экран входа, оставив профиль в меню переключения,
-// чтобы вернуться в него без пароля. Полный выход с отзывом токенов — logoutAll.
+// logout is "Sign out": back to the sign-in page, keeping the profile in the switch menu
+// to return to it without a password. logoutAll signs out fully and revokes the tokens.
 export const logout = async (): Promise<void> => {
   setCurrentUser(null);
   dispatchUserChange(null);
 };
 
-// logoutAll — «Выйти из всех аккаунтов»: закрывает на сервере все сессии этого устройства.
+// logoutAll is "Sign out of all accounts": closes every session of this device on the server.
 export const logoutAll = async (): Promise<void> => {
   await Promise.all(
     getSavedAccounts().map(async ({ user, token }) => {
       try {
         await apiRequest('POST', '/api/auth/logout', undefined, { token });
       } catch (error) {
-        console.error('Ошибка выхода на сервере:', error);
+        console.error('Failed to sign out on server:', error);
       }
       removeAccount(user.id);
     })
@@ -87,12 +87,12 @@ export const logoutAll = async (): Promise<void> => {
   dispatchUserChange(null);
 };
 
-// Профили, в которые входили на этом устройстве (для меню переключения).
+// Profiles that signed in on this device (for the switch menu).
 export const getProfileAccounts = (): { id: string; email: string }[] =>
   getSavedAccounts().map((a) => ({ id: a.user.id, email: a.user.email ?? a.user.id }));
 
-// switchToRegisteredUser переключает профиль без пароля: токен сохранён с прошлого входа.
-// Если токен уже не действует, профиль убирается из списка — в него нужно войти заново.
+// switchToRegisteredUser switches profiles without a password using the token saved at the last sign-in.
+// If the token no longer works, the profile leaves the list and needs a new sign-in.
 export const switchToRegisteredUser = async (userId: string): Promise<LocalUser> => {
   const account = getSavedAccounts().find((a) => a.user.id === userId);
   if (!account) {
@@ -112,7 +112,7 @@ export const switchToRegisteredUser = async (userId: string): Promise<LocalUser>
       removeAccount(userId);
       throw new Error('Сессия этого профиля истекла, войдите в него снова');
     }
-    console.error('Ошибка смены профиля:', error);
+    console.error('Failed to switch profile:', error);
     throw toError(error, 'Ошибка смены профиля');
   }
 };

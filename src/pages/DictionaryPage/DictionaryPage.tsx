@@ -110,7 +110,7 @@ const DictionaryPage = () => {
   };
 
   const handleConfirmDelete = async () => {
-    // словарь перезагрузится сам после удаления на сервере (onWordUpdated)
+    // the dictionary reloads itself after the server deletes the word (onWordUpdated)
     await confirmDelete(() => {
       const newFirst = adjustPaginationAfterDelete(first, rows, words.length - 1);
       setFirst(newFirst);

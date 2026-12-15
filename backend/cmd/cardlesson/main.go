@@ -1,4 +1,4 @@
-// Сервер CardLesson. Запуск: go run ./cmd/cardlesson (по умолчанию команда serve).
+// Command cardlesson runs the CardLesson server: go run ./cmd/cardlesson (serve is the default command).
 package main
 
 import (

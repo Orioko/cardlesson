@@ -1,6 +1,6 @@
-// Профили старой версии без сервера (ключ registered_users в localStorage).
-// Теперь они только читаются — чтобы при первом входе перенести данные на сервер
-// (см. legacyMigration.ts). Новые профили создаются на сервере.
+// Profiles of the old serverless version (the registered_users key in localStorage).
+// They are only read now, to move their data to the server at the first sign-in
+// (see legacyMigration.ts). New profiles are created on the server.
 
 interface LegacyUser {
   email: string;
@@ -25,14 +25,14 @@ export const getUsersFromStorage = (): LegacyUser[] => {
       }
     }
   } catch (error) {
-    console.error('Ошибка чтения старых профилей:', error);
+    console.error('Failed to read legacy profiles:', error);
   }
 
   return [];
 };
 
-// scrubLegacyPasswords убирает пароли из профилей старой версии: там они хранились открытым текстом.
-// Для переноса данных нужны только id и email.
+// scrubLegacyPasswords removes passwords from old-version profiles, which stored them as plain text.
+// The migration needs only id and email.
 export const scrubLegacyPasswords = (): void => {
   try {
     const raw = localStorage.getItem(USERS_STORAGE_KEY);
@@ -53,6 +53,6 @@ export const scrubLegacyPasswords = (): void => {
     });
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(cleaned));
   } catch (error) {
-    console.error('Не удалось очистить старые пароли:', error);
+    console.error('Failed to scrub legacy passwords:', error);
   }
 };

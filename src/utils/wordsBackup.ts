@@ -1,9 +1,9 @@
 import { getUserScopedStorageKey } from './userSettingsScope';
 
-// Еженедельная резервная копия слов в файл (настройка веб-версии).
-// Включена ли она — хранится на сервере вместе с настройками профиля, а копия в localStorage
-// нужна, чтобы читать её синхронно. Когда скачивали файл в последний раз — только в этом
-// браузере: файл ведь сохраняется на этом устройстве.
+// Weekly backup of the words to a file (a web setting).
+// Whether it is on is stored on the server with the profile settings, and the localStorage copy
+// allows a synchronous read. The time of the last download is kept only in this browser,
+// since the file is saved on this device.
 
 export const BACKUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
@@ -42,20 +42,20 @@ export const setBackupReminderLocal = (enabled: boolean): void => {
 
 export const getLastBackupAt = (): number => readNumber(LAST_BACKUP_KEY);
 
-// markBackupDone — файл со словами скачан (из напоминания или кнопкой «Скачать слова»).
+// markBackupDone records a download of the words (from the reminder or the Download words button).
 export const markBackupDone = (): void => {
   writeValue(LAST_BACKUP_KEY, String(Date.now()));
   notify();
 };
 
-// snoozeBackupReminder — «Напомнить завтра».
+// snoozeBackupReminder is "Remind me tomorrow".
 export const snoozeBackupReminder = (): void => {
   writeValue(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
   notify();
 };
 
-// isBackupDue — пора предложить копию: напоминание включено, с прошлой копии прошла неделя
-// (или копии ещё не было) и пользователь не отложил напоминание.
+// isBackupDue: the reminder is on, a week has passed since the last copy (or there was none)
+// and the user has not snoozed it.
 export const isBackupDue = (now = Date.now()): boolean => {
   if (!isBackupReminderEnabled()) {
     return false;

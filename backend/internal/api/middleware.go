@@ -18,12 +18,12 @@ type ctxKey int
 
 const userKey ctxKey = 0
 
-// currentUser — пользователь, которого requireAuth положил в контекст запроса.
+// currentUser returns the user that requireAuth put into the request context.
 func currentUser(r *http.Request) store.User {
 	return r.Context().Value(userKey).(store.User)
 }
 
-// requireAuth пропускает запрос дальше только с живым токеном в заголовке Authorization.
+// requireAuth passes the request on only with a live token in the Authorization header.
 func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token, ok := bearerToken(r)
@@ -51,8 +51,8 @@ func bearerToken(r *http.Request) (string, bool) {
 	return token, ok && token != ""
 }
 
-// cors разрешает запросы только с адресов из CARDLESSON_ALLOWED_ORIGINS.
-// Токен идёт в заголовке, а не в cookie, поэтому чужой сайт не может действовать от имени пользователя.
+// cors allows requests only from the origins in CARDLESSON_ALLOWED_ORIGINS.
+// The token travels in a header rather than a cookie, so another site cannot act on behalf of the user.
 func (s *Server) cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
@@ -72,7 +72,7 @@ func (s *Server) cors(next http.Handler) http.Handler {
 	})
 }
 
-// statusRecorder запоминает код ответа для лога.
+// statusRecorder remembers the response status for the log.
 type statusRecorder struct {
 	http.ResponseWriter
 	status int
@@ -83,7 +83,7 @@ func (r *statusRecorder) WriteHeader(code int) {
 	r.ResponseWriter.WriteHeader(code)
 }
 
-// logAndRecover пишет строку лога на каждый запрос и не даёт панике уронить сервер.
+// logAndRecover logs every request and keeps a panic from taking the server down.
 func logAndRecover(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
@@ -102,8 +102,8 @@ func logAndRecover(next http.Handler) http.Handler {
 	})
 }
 
-// clientIP — адрес клиента. За Caddy это последний адрес в X-Forwarded-For:
-// его дописал сам Caddy, а всё, что левее, мог подставить кто угодно.
+// clientIP returns the client address. Behind Caddy it is the last entry of X-Forwarded-For:
+// Caddy appends it, while anything to the left can be forged by the client.
 func (s *Server) clientIP(r *http.Request) string {
 	if s.cfg.TrustProxy {
 		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {

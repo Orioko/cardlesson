@@ -1,4 +1,4 @@
-// Package store — всё хранение CardLesson в одном файле SQLite.
+// Package store keeps all CardLesson data in one SQLite file.
 package store
 
 import (
@@ -12,20 +12,20 @@ import (
 	"path/filepath"
 	"time"
 
-	_ "modernc.org/sqlite" // драйвер SQLite на чистом Go: сборка без CGO
+	_ "modernc.org/sqlite" // pure Go SQLite driver: builds without CGO
 )
 
-// ErrNotFound — записи нет или она принадлежит другому пользователю.
+// ErrNotFound means the record does not exist or belongs to another user.
 var ErrNotFound = errors.New("not found")
 
-// ErrConflict — нарушена уникальность (логин уже занят).
+// ErrConflict means a uniqueness constraint failed (the login is taken).
 var ErrConflict = errors.New("conflict")
 
 type Store struct {
 	db *sql.DB
 }
 
-// Open открывает базу (создаёт папку и файл при первом запуске) и применяет миграции.
+// Open opens the database, creating the directory and file on first run, and applies migrations.
 func Open(path string) (*Store, error) {
 	if dir := filepath.Dir(path); dir != "" {
 		if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -38,7 +38,7 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Одно соединение: записи в SQLite и так идут по одной, зато без SQLITE_BUSY в транзакциях.
+	// One connection: SQLite writes one at a time anyway, and this avoids SQLITE_BUSY inside transactions.
 	db.SetMaxOpenConns(1)
 	s := &Store{db: db}
 	if err := s.migrate(context.Background()); err != nil {
@@ -52,13 +52,13 @@ func (s *Store) Close() error { return s.db.Close() }
 
 func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
 
-// Backup пишет целостную копию базы в файл (файла ещё не должно быть).
+// Backup writes a consistent copy of the database to a file that must not exist yet.
 func (s *Store) Backup(ctx context.Context, dest string) error {
 	_, err := s.db.ExecContext(ctx, "VACUUM INTO ?", dest)
 	return err
 }
 
-// Миграции по порядку; номер применённой хранится в PRAGMA user_version.
+// Migrations in order; the number of the last applied one is stored in PRAGMA user_version.
 var migrations = []string{
 	`
 CREATE TABLE users (
@@ -102,7 +102,7 @@ CREATE TABLE timer_records (
 );
 CREATE INDEX timer_records_user ON timer_records(user_id, minutes, date DESC);
 `,
-	// напоминание раз в неделю скачать резервную копию слов (настройка веб-версии)
+	// weekly reminder to download a backup of the words (a web setting)
 	`ALTER TABLE settings ADD COLUMN backup_reminder INTEGER NOT NULL DEFAULT 0;`,
 }
 
@@ -134,7 +134,7 @@ func (s *Store) migrate(ctx context.Context) error {
 func newID(prefix string) string {
 	b := make([]byte, 12)
 	if _, err := rand.Read(b); err != nil {
-		panic(err) // crypto/rand не падает на поддерживаемых ОС
+		panic(err) // crypto/rand does not fail on supported systems
 	}
 	return prefix + hex.EncodeToString(b)
 }

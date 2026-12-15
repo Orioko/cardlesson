@@ -41,7 +41,7 @@ interface PracticeSettings {
   size: number;
 }
 
-// Последний выбор форм и размера тренировки запоминается в браузере.
+// The last chosen forms and session size are remembered in the browser.
 const loadSettings = (): PracticeSettings => {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -58,7 +58,7 @@ const saveSettings = (settings: PracticeSettings): void => {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   } catch {
-    // без localStorage просто не запоминаем
+    // without localStorage the choice is simply not remembered
   }
 };
 
@@ -90,7 +90,7 @@ const VerbQuestion = ({ verb, forms, onAnswered }: QuestionProps) => {
   const firstInputRef = useRef<HTMLInputElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
 
-  // Если инфинитив не спрашиваем, он показывается вместе с переводом как подсказка.
+  // When the infinitive is not asked, it shows next to the translation as a hint.
   const showBase = !forms.includes('base');
   const passed = check ? isCheckPassed(check) : false;
   const canCheck = forms.some((f) => (answers[f] ?? '').trim());
@@ -99,7 +99,7 @@ const VerbQuestion = ({ verb, forms, onAnswered }: QuestionProps) => {
     firstInputRef.current?.focus();
   }, []);
 
-  // После проверки фокус на «Дальше»: следующий глагол открывается тем же Enter.
+  // After checking, focus moves to Next, so the same Enter opens the next verb.
   useEffect(() => {
     if (check) {
       actionsRef.current?.querySelector('button')?.focus();
@@ -201,7 +201,7 @@ const Practice = () => {
   const { t } = useTranslation();
   const [settings, setSettings] = useState<PracticeSettings>(loadSettings);
   const [session, setSession] = useState<VerbSession | null>(null);
-  const [round, setRound] = useState(0); // ключ вопроса: новый глагол — новые поля ввода
+  const [round, setRound] = useState(0); // question key: a new verb gets fresh inputs
 
   const toggleForm = (form: VerbForm) => {
     setSettings((prev) => {

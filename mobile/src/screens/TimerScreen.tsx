@@ -44,7 +44,7 @@ export const TimerScreen = () => {
   });
   const [repeatState, setRepeatState] = useState<RepeatState | null>(null);
   const [wordsCompleted, setWordsCompleted] = useState<Set<string>>(new Set());
-  // Рекорд сохраняется ровно один раз за запуск — в эффекте при переходе в isFinished.
+  // The record is saved exactly once per run, by the effect that sees isFinished.
   const recordSavedRef = useRef(false);
 
   useEffect(() => {
