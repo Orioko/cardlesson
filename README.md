@@ -18,10 +18,12 @@ An app for learning foreign words: a React web app, an Expo mobile app and a sma
 | Web (`src/`) | React 19, TypeScript, Vite, PrimeReact, React Router, i18next, Sass |
 | Mobile (`mobile/`) | Expo, React Native, React Navigation, AsyncStorage |
 | Server (`backend/`) | Go, SQLite, bcrypt, token auth, login rate limiting, daily backups |
-| Shared (`shared/`) | TypeScript types, constants and offline sync logic used by web and mobile |
-| Tooling | ESLint, Prettier, Husky, lint-staged, GitHub Actions deploy to GitHub Pages |
+| Shared (`shared/`) | API client, offline sync, practice logic, types and constants used by web and mobile |
+| Tooling | ESLint, Prettier, Husky, lint-staged, GitHub Actions: checks on every PR and deploy to GitHub Pages |
 
 ## Run locally
+
+Requires Node 24 (see `.nvmrc`), Yarn 1 and Go.
 
 ```bash
 yarn
