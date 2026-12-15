@@ -1,10 +1,9 @@
-/* Глобальные стили приложения (подключены в main.tsx). */
 :root {
-  /* высота фиксированной шапки; точное значение выставляет Header через ResizeObserver */
+  /* fixed header height; Header sets the exact value through ResizeObserver */
   --header-height: 88px;
 
-  /* интерфейс рассчитан на светлый фон: без этого браузер с тёмной темой
-     может подложить тёмный фон, и серый текст становится нечитаемым */
+  /* the UI is designed for a light background: without this a browser in dark mode
+     may paint a dark one and the grey text becomes unreadable */
   color-scheme: light;
 }
 

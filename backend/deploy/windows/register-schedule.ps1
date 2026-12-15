@@ -1,8 +1,8 @@
-﻿# Регистрирует задачи планировщика Windows для текущего пользователя (права администратора не нужны):
-#   CardLesson Start — по будням в 10:00 и при входе в Windows (start.ps1 сам проверит часы);
-#                      если в 10:00 ПК был выключен, задача выполнится, как только он включится;
-#   CardLesson Stop  — по будням в 20:00.
-# Удалить задачи: .\register-schedule.ps1 -Unregister
+﻿# Registers Task Scheduler tasks for the current user (no admin rights needed):
+#   CardLesson Start: weekdays at 10:00 and on Windows sign-in (start.ps1 checks the hours itself);
+#                     if the PC was off at 10:00, the task runs as soon as it is on;
+#   CardLesson Stop:  weekdays at 20:00.
+# To remove the tasks: .\register-schedule.ps1 -Unregister
 param([switch]$Unregister)
 $ErrorActionPreference = 'Stop'
 $names = 'CardLesson Start', 'CardLesson Stop'
@@ -11,7 +11,7 @@ if ($Unregister) {
   foreach ($name in $names) {
     Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
   }
-  Write-Output 'Задачи CardLesson удалены.'
+  Write-Output 'CardLesson tasks removed.'
   exit 0
 }
 
@@ -34,4 +34,4 @@ Register-ScheduledTask -TaskName $names[0] -Action (New-ScriptAction 'start.ps1'
 Register-ScheduledTask -TaskName $names[1] -Action (New-ScriptAction 'stop.ps1') `
   -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At '20:00') `
   -Settings $taskSettings -Force | Out-Null
-Write-Output 'Задачи CardLesson Start и CardLesson Stop зарегистрированы.'
+Write-Output 'CardLesson Start and CardLesson Stop tasks registered.'
