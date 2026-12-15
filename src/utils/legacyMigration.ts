@@ -8,9 +8,7 @@ import { getUsersFromStorage } from './userStorage';
 import { loadWordsFromCache } from './wordsCache';
 import { importWords } from './wordsApi';
 
-// Before the server, profiles, words, records and settings lived only in localStorage.
-// The first sign-in with the same email moves everything in this browser to the server.
-// The old data stays as a fallback copy.
+// Legacy data is not deleted after the migration and stays as a fallback copy.
 const MIGRATED_KEY_PREFIX = 'legacy_migrated_';
 
 const isLang = (value: unknown): value is Lang =>

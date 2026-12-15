@@ -89,7 +89,6 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
     try {
       await switchToRegisteredUser(userId);
     } catch (error) {
-      // the profile token has expired: it is already off the list and the profile needs a new sign-in
       console.error('Failed to switch profile:', error);
       setProfileAccounts(getProfileAccounts());
       window.alert(error instanceof Error ? error.message : 'Ошибка смены профиля');

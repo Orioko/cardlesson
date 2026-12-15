@@ -18,12 +18,10 @@ type ctxKey int
 
 const userKey ctxKey = 0
 
-// currentUser returns the user that requireAuth put into the request context.
 func currentUser(r *http.Request) store.User {
 	return r.Context().Value(userKey).(store.User)
 }
 
-// requireAuth passes the request on only with a live token in the Authorization header.
 func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token, ok := bearerToken(r)
@@ -51,7 +49,6 @@ func bearerToken(r *http.Request) (string, bool) {
 	return token, ok && token != ""
 }
 
-// cors allows requests only from the origins in CARDLESSON_ALLOWED_ORIGINS.
 // The token travels in a header rather than a cookie, so another site cannot act on behalf of the user.
 func (s *Server) cors(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +69,6 @@ func (s *Server) cors(next http.Handler) http.Handler {
 	})
 }
 
-// statusRecorder remembers the response status for the log.
 type statusRecorder struct {
 	http.ResponseWriter
 	status int
@@ -83,7 +79,6 @@ func (r *statusRecorder) WriteHeader(code int) {
 	r.ResponseWriter.WriteHeader(code)
 }
 
-// logAndRecover logs every request and keeps a panic from taking the server down.
 func logAndRecover(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()

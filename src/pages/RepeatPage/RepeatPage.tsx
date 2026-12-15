@@ -56,7 +56,6 @@ const RepeatPageContent = () => {
       onWordSaved: (updatedWord) => {
         const result = handleWordUpdate(updatedWord.id, updatedWord, repeatState);
         setRepeatState(result.newState);
-        // refresh the shared list so the edit shows in the dictionary too
         void refreshWords();
       },
     });

@@ -41,7 +41,6 @@ interface PracticeSettings {
   size: number;
 }
 
-// The last chosen forms and session size are remembered in the browser.
 const loadSettings = (): PracticeSettings => {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -90,7 +89,6 @@ const VerbQuestion = ({ verb, forms, onAnswered }: QuestionProps) => {
   const firstInputRef = useRef<HTMLInputElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
 
-  // When the infinitive is not asked, it shows next to the translation as a hint.
   const showBase = !forms.includes('base');
   const passed = check ? isCheckPassed(check) : false;
   const canCheck = forms.some((f) => (answers[f] ?? '').trim());

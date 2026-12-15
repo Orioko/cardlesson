@@ -21,8 +21,6 @@ export interface ImportResult {
   duplicatesCount: number;
 }
 
-// exportWordsToJson downloads the dictionary as a file; that file is the backup,
-// and the Upload words button restores it.
 export const exportWordsToJson = (words: WordData[]): void => {
   try {
     const jsonContent = JSON.stringify(words, null, 2);
@@ -47,7 +45,6 @@ const isObject = (value: unknown): value is WordData =>
 
 const asText = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-// importWordsFromFile sends the words to the server in one request; the server handles duplicates and empty words.
 export const importWordsFromFile = async (file: File): Promise<ImportResult> => {
   try {
     const text = await file.text();

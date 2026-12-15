@@ -11,9 +11,6 @@ import { getUserId } from '../api/session';
 import { ERROR_MESSAGES } from '../../shared/constants/errors';
 import type { Word, WordInput } from '../../shared/types/word';
 
-// The dictionary works offline: changes are kept in the browser and reach the server
-// once it is reachable (see shared/sync/offlineWords.ts).
-
 const storage: KeyValueStorage = {
   get: async <T>(key: string) => {
     try {
@@ -48,7 +45,6 @@ const transport: WordsTransport = {
 
 const engines = new Map<string, OfflineWords>();
 
-// wordsSync is the offline dictionary of the current user; every profile has its own queue.
 export const wordsSync = (): OfflineWords => {
   const userId = getUserId();
   if (!userId) {
@@ -68,7 +64,6 @@ export const wordsSync = (): OfflineWords => {
   return engine;
 };
 
-// Errors are mapped to the ones the UI already handles (isDuplicateWordError and others).
 const mapError = (error: unknown): never => {
   if (
     error instanceof DuplicateWordError ||
@@ -85,7 +80,6 @@ const mapError = (error: unknown): never => {
   throw error;
 };
 
-// fetchWords syncs and returns a fresh dictionary when online, and the saved one when offline.
 export const fetchWords = async (): Promise<Word[]> => wordsSync().fetch();
 
 export const addWord = async (wordData: WordInput): Promise<Word> => {
@@ -127,7 +121,6 @@ export interface ImportWordsResponse {
   words: Word[];
 }
 
-// Operations on the whole dictionary run on the server, so they need a connection.
 // Local changes go first, so the server works with the current dictionary.
 const requireOnlineSync = async (): Promise<OfflineWords> => {
   const engine = wordsSync();
@@ -137,7 +130,6 @@ const requireOnlineSync = async (): Promise<OfflineWords> => {
   return engine;
 };
 
-// importWords sends a batch in one request; the server skips duplicates.
 export const importWords = async (
   words: Array<Partial<Word> & { createdAt?: Word['createdAt'] }>
 ): Promise<ImportWordsResponse> => {

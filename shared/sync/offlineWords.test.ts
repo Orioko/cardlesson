@@ -1,4 +1,3 @@
-// Offline dictionary tests. Run with yarn test:shared (node --test, TypeScript without a build).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Word, WordInput } from '../types/word.ts';
@@ -26,7 +25,6 @@ class MemoryStorage implements KeyValueStorage {
 
 class NetworkError extends Error {}
 
-// In-memory server with a network switch and a response delay.
 class FakeServer implements WordsTransport {
   words: Word[] = [];
   online = true;
@@ -106,7 +104,7 @@ describe('OfflineWords', () => {
   it('добавление, правка и удаление без сети видны сразу и доходят до сервера', async () => {
     const { server, sync } = setup();
     server.words = [{ id: 'srv_a', ...word('Дом', 'House') }];
-    await sync.fetch(); // copy from the server
+    await sync.fetch();
     server.online = false;
 
     const cat = await sync.add(word('Кот', 'Cat'));

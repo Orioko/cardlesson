@@ -38,7 +38,6 @@ export const ProfileAccountMenu = ({ currentUser }: ProfileAccountMenuProps) => 
     try {
       await switchToRegisteredUser(userId);
     } catch (error) {
-      // the profile token has expired: it is already off the list and the profile needs a new sign-in
       Alert.alert(error instanceof Error ? error.message : 'Failed to switch profile');
     } finally {
       setVisible(false);

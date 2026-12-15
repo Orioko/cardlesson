@@ -1,5 +1,3 @@
-// Server schedule: it runs on a home PC on weekdays during working hours.
-// Outside these hours the apps work without it and send changes once it is back.
 // Times are in the device time zone (the server and the user share one).
 // A schedule change goes here and into backend/deploy/windows/cardlesson-pc.env.
 export const SERVER_SCHEDULE = {
@@ -24,7 +22,4 @@ export const SERVER_HOURS_LABEL = {
   to: pad(SERVER_SCHEDULE.toHour),
 };
 
-// The server is not polled: sync runs on launch, on return
-// to the app, after changes and when the network comes back. A timed retry happens only with
-// pending changes and within server hours.
 export const RETRY_PENDING_MS = 5 * 60_000;

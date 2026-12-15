@@ -160,7 +160,6 @@ const Practice = () => {
   const [session, setSession] = useState<VerbSession | null>(null);
   const [round, setRound] = useState(0);
 
-  // The last chosen forms and session size are remembered on the device.
   useEffect(() => {
     void getStorageItem<PracticeSettings>(SETTINGS_KEY).then((stored) => {
       const forms = (stored?.forms ?? []).filter((f) => VERB_FORMS.includes(f));

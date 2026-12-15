@@ -6,7 +6,6 @@ export interface ServerSettings {
   appLanguage: Lang;
   frontCardLanguage: Lang | null;
   selectedLanguages: Lang[];
-  // offer a weekly download of a backup of the words (web only)
   backupReminder?: boolean;
   // false means the user has not saved settings yet and the values are defaults
   saved?: boolean;
@@ -18,10 +17,8 @@ export const saveSettingsToServer = (
   settings: Omit<ServerSettings, 'saved'>
 ): Promise<ServerSettings> => apiRequest('PUT', '/api/settings', settings);
 
-// Settings saved offline stay in the browser and are sent once the server is reachable.
 const pendingKey = (userId: string): string => `settings_pending_${userId}`;
 
-// saveSettings saves on the server, or defers until the server is reachable.
 export const saveSettings = async (
   userId: string,
   settings: Omit<ServerSettings, 'saved'>
@@ -38,7 +35,6 @@ export const saveSettings = async (
   }
 };
 
-// flushPendingSettings sends settings saved offline. true means nothing is pending.
 export const flushPendingSettings = async (userId: string): Promise<boolean> => {
   const raw = localStorage.getItem(pendingKey(userId));
   if (!raw) {
@@ -48,6 +44,5 @@ export const flushPendingSettings = async (userId: string): Promise<boolean> => 
   return localStorage.getItem(pendingKey(userId)) === null;
 };
 
-// hasPendingSettings reports whether settings were saved offline.
 export const hasPendingSettings = (userId: string): boolean =>
   localStorage.getItem(pendingKey(userId)) !== null;

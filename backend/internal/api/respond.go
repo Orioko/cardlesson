@@ -8,7 +8,6 @@ import (
 	"net/http"
 )
 
-// apiError is an error response: a machine-readable code for the frontend and a message for people.
 type apiError struct {
 	Error   string `json:"error"`
 	Message string `json:"message"`
@@ -33,7 +32,6 @@ func internalError(w http.ResponseWriter, r *http.Request, err error) {
 	writeError(w, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 }
 
-// readJSON decodes at most limit bytes of the request body; unknown fields are an error.
 func readJSON(w http.ResponseWriter, r *http.Request, limit int64, dst any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, limit)
 	dec := json.NewDecoder(r.Body)

@@ -1,4 +1,3 @@
-// Package config reads server settings from environment variables.
 package config
 
 import (
@@ -11,20 +10,19 @@ import (
 )
 
 type Config struct {
-	Addr           string        // HTTP listen address, for example ":8080"
-	DBPath         string        // SQLite file
-	AllowedOrigins []string      // origins allowed to call the API from a browser (CORS)
-	TrustProxy     bool          // behind Caddy: take the client IP from X-Forwarded-For
-	SessionTTL     time.Duration // how long a sign-in lasts
-	BackupDir      string        // where daily database copies go
-	BackupKeep     int           // how many recent copies to keep; 0 disables backups
+	Addr           string
+	DBPath         string
+	AllowedOrigins []string
+	TrustProxy     bool // behind Caddy: take the client IP from X-Forwarded-For
+	SessionTTL     time.Duration
+	BackupDir      string
+	BackupKeep     int // how many recent copies to keep; 0 disables backups
 }
 
 func Load() (Config, error) {
 	cfg := Config{
 		Addr:   env("CARDLESSON_ADDR", ":8080"),
 		DBPath: env("CARDLESSON_DB", "./data/cardlesson.db"),
-		// defaults for local development: vite dev, vite preview and Expo web
 		AllowedOrigins: splitList(env("CARDLESSON_ALLOWED_ORIGINS",
 			"http://localhost:5173,http://localhost:4173,http://localhost:8081")),
 		TrustProxy: os.Getenv("CARDLESSON_TRUST_PROXY") == "1",

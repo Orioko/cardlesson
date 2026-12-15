@@ -14,7 +14,6 @@ type timerRecordJSON struct {
 	Date           int64 `json:"date"`
 }
 
-// listTimerRecords returns records in the frontend format: { "1": [...], "3": [...] }.
 func (s *Server) listTimerRecords(w http.ResponseWriter, r *http.Request) {
 	records, err := s.store.ListTimerRecords(r.Context(), currentUser(r).ID)
 	if err != nil {

@@ -1,6 +1,3 @@
-// Sign-in sessions in the browser: the current user and the tokens of every profile
-// that signed in on this device, for quick profile switching.
-
 export interface LocalUser {
   id: string;
   email?: string;
@@ -80,7 +77,6 @@ export const dispatchUserChange = (user: LocalUser | null): void => {
   }
 };
 
-// expireCurrentSession handles a 401: the token expired or was revoked, so the profile signs out.
 export const expireCurrentSession = (): void => {
   const user = readJson<LocalUser>(CURRENT_USER_KEY);
   if (!user) {

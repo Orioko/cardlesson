@@ -12,8 +12,6 @@ export interface TimerRecord {
 const TIMER_DURATIONS = [1, 3, 5, 10] as const;
 const MAX_RECORDS_PER_DURATION = 5;
 
-// Records survive offline: they queue on the device and reach the server
-// as soon as it is reachable. The last server response is kept too, to show records offline.
 const pendingKey = (userId: string): string => `cardlesson_timer_pending_${userId}`;
 const cacheKey = (userId: string): string => `cardlesson_timer_cache_${userId}`;
 
@@ -55,7 +53,6 @@ export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> 
   return groupByMinutes([...fromServer, ...pending]);
 };
 
-// flushPendingTimerRecords sends records made offline.
 export const flushPendingTimerRecords = async (): Promise<void> => {
   const userId = await getUserId();
   if (!userId) {
@@ -94,7 +91,6 @@ export const saveTimerRecord = async (minutes: number, wordsCompleted: number): 
       await setStorageItem(pendingKey(userId), [...pending, record]);
       return;
     }
-    // server errors must not break the timer
     console.warn('Failed to save timer record:', error);
   }
 };
@@ -109,7 +105,6 @@ export const clearTimerRecords = async (): Promise<void> => {
   await removeStorageItem(cacheKey(userId));
 };
 
-// hasPendingTimerRecords reports whether some records have not reached the server.
 export const hasPendingTimerRecords = async (): Promise<boolean> => {
   const userId = await getUserId();
   return (

@@ -52,7 +52,6 @@ func toUserJSON(u store.User) userJSON {
 	return userJSON{ID: u.ID, Email: u.Login, Name: name}
 }
 
-// NormalizeLogin returns the login as it is stored: trimmed and lowercased.
 func NormalizeLogin(s string) string { return strings.ToLower(strings.TrimSpace(s)) }
 
 func validateCredentials(c credentials) (string, string) {
@@ -69,7 +68,6 @@ func validateCredentials(c credentials) (string, string) {
 	return login, ""
 }
 
-// ValidatePassword returns an empty string for a valid password and an error message otherwise.
 func ValidatePassword(p string) string {
 	switch {
 	case p == "":
@@ -82,7 +80,6 @@ func ValidatePassword(p string) string {
 	return ""
 }
 
-// HashPassword returns the bcrypt hash stored in the database.
 func HashPassword(p string) (string, error) {
 	h, err := bcrypt.GenerateFromPassword([]byte(p), bcrypt.DefaultCost)
 	return string(h), err

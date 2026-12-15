@@ -25,7 +25,6 @@ interface AuthResponse {
 const toError = (error: unknown, fallback: string): Error =>
   error instanceof Error ? error : new Error(fallback);
 
-// Signing in stores the token and moves data of the old serverless version to the server.
 const startSession = async ({ token, user }: AuthResponse): Promise<LocalUser> => {
   saveAccount(user, token);
   setCurrentUser(user);
@@ -65,14 +64,11 @@ export const register = async (email: string, password: string): Promise<LocalUs
   }
 };
 
-// logout is "Sign out": back to the sign-in page, keeping the profile in the switch menu
-// to return to it without a password. logoutAll signs out fully and revokes the tokens.
 export const logout = async (): Promise<void> => {
   setCurrentUser(null);
   dispatchUserChange(null);
 };
 
-// logoutAll is "Sign out of all accounts": closes every session of this device on the server.
 export const logoutAll = async (): Promise<void> => {
   await Promise.all(
     getSavedAccounts().map(async ({ user, token }) => {
@@ -88,12 +84,9 @@ export const logoutAll = async (): Promise<void> => {
   dispatchUserChange(null);
 };
 
-// Profiles that signed in on this device (for the switch menu).
 export const getProfileAccounts = (): { id: string; email: string }[] =>
   getSavedAccounts().map((a) => ({ id: a.user.id, email: a.user.email ?? a.user.id }));
 
-// switchToRegisteredUser switches profiles without a password using the token saved at the last sign-in.
-// If the token no longer works, the profile leaves the list and needs a new sign-in.
 export const switchToRegisteredUser = async (userId: string): Promise<LocalUser> => {
   const account = getSavedAccounts().find((a) => a.user.id === userId);
   if (!account) {

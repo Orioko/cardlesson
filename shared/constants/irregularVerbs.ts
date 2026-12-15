@@ -1,4 +1,3 @@
-// English irregular verbs: three forms and a translation.
 // Alternatives of a form are separated by "/", and either one is accepted.
 export interface IrregularVerb {
   base: string;

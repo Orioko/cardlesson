@@ -336,7 +336,6 @@ $header-nav-strip-gap-sm: 8px;
   }
 }
 
-// Header without navigation (sign-in): the title and two buttons fit in one row at any width.
 @media (max-width: 720px) {
   .headerSimple .headerContent {
     flex-direction: row;
@@ -373,7 +372,6 @@ $header-nav-strip-gap-sm: 8px;
     justify-content: center;
   }
 
-  // on narrow screens the avatar gets a letter and the arrow does not fit
   .profileMenuButton :global(.pi-chevron-down) {
     display: none;
   }

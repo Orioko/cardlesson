@@ -1,4 +1,3 @@
-// Package store keeps all CardLesson data in one SQLite file.
 package store
 
 import (
@@ -15,17 +14,14 @@ import (
 	_ "modernc.org/sqlite" // pure Go SQLite driver: builds without CGO
 )
 
-// ErrNotFound means the record does not exist or belongs to another user.
 var ErrNotFound = errors.New("not found")
 
-// ErrConflict means a uniqueness constraint failed (the login is taken).
 var ErrConflict = errors.New("conflict")
 
 type Store struct {
 	db *sql.DB
 }
 
-// Open opens the database, creating the directory and file on first run, and applies migrations.
 func Open(path string) (*Store, error) {
 	if dir := filepath.Dir(path); dir != "" {
 		if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -102,7 +98,6 @@ CREATE TABLE timer_records (
 );
 CREATE INDEX timer_records_user ON timer_records(user_id, minutes, date DESC);
 `,
-	// weekly reminder to download a backup of the words (a web setting)
 	`ALTER TABLE settings ADD COLUMN backup_reminder INTEGER NOT NULL DEFAULT 0;`,
 }
 

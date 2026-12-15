@@ -1,8 +1,6 @@
 import type { IrregularVerb } from '../constants/irregularVerbs';
 import { shuffleArray } from './repeatUtils';
 
-// Irregular verb practice, shared by the web and mobile apps.
-
 export type VerbForm = 'base' | 'past' | 'participle';
 
 export const VERB_FORMS: readonly VerbForm[] = ['base', 'past', 'participle'];
@@ -12,7 +10,6 @@ export const VERB_SESSION_SIZES = [10, 20, 0] as const;
 
 const normalize = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
-// Alternatives of a form: "was/were" → ['was', 'were'].
 export const getFormVariants = (expected: string): string[] =>
   expected.split('/').map(normalize).filter(Boolean);
 
@@ -45,7 +42,6 @@ export const checkVerbAnswers = (
 export const isCheckPassed = (check: VerbCheck): boolean =>
   Object.values(check).every((ok) => ok === true);
 
-// Verb translation in the interface language: Korean for Korean, Russian otherwise.
 export const getVerbTranslation = (verb: IrregularVerb, appLanguage: string): string =>
   appLanguage === 'ko' ? verb.ko : verb.ru;
 
@@ -53,7 +49,7 @@ export interface VerbSession {
   queue: IrregularVerb[]; // the first one is the current verb; a mistake sends it to the end
   total: number;
   correctCount: number;
-  mistakes: IrregularVerb[]; // verbs answered wrong at least once
+  mistakes: IrregularVerb[];
 }
 
 export const createVerbSession = (verbs: readonly IrregularVerb[], size: number): VerbSession => {
@@ -62,7 +58,6 @@ export const createVerbSession = (verbs: readonly IrregularVerb[], size: number)
   return { queue, total: queue.length, correctCount: 0, mistakes: [] };
 };
 
-// answerVerbSession returns the next practice step after an answer to the current verb.
 export const answerVerbSession = (session: VerbSession, correct: boolean): VerbSession => {
   const [current, ...rest] = session.queue;
   if (!current) {
@@ -77,7 +72,6 @@ export const answerVerbSession = (session: VerbSession, correct: boolean): VerbS
   return { ...session, queue: [...rest, current], mistakes };
 };
 
-// searchVerbs searches the table by any form and the translation.
 export const searchVerbs = (
   verbs: readonly IrregularVerb[],
   query: string

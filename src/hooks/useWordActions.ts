@@ -28,7 +28,6 @@ export const useWordActions = ({ onWordUpdated }: UseWordActionsProps = {}) => {
     const wordIdToDelete = deletingWordId;
     setDeletingWordId(null);
 
-    // The word leaves the list at once while the request runs in the background.
     if (onDeleteSuccess) {
       onDeleteSuccess(wordIdToDelete);
     }

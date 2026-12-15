@@ -5,15 +5,12 @@ import { isOffline, onReconnect } from '../../shared/api/connectivity';
 import { getUserId } from './session';
 import { flushPendingSettings, hasPendingSettings } from './settingsApi';
 
-// Background sync: everything done offline (words, records, settings)
-// reaches the server when the tab becomes visible, when the network comes back, after changes
-// and when the connection is restored. The server is not polled: a retry every RETRY_PENDING_MS
-// happens only with pending changes and within server hours (see serverSchedule).
+// The server is not polled: a retry every RETRY_PENDING_MS happens only with pending changes
+// and within server hours (see serverSchedule).
 
 let running: Promise<void> | null = null;
 const syncedListeners = new Set<() => void>();
 
-// onSynced lets the dictionary reload after background sync.
 export const onSynced = (listener: () => void): (() => void) => {
   syncedListeners.add(listener);
   return () => {
@@ -45,7 +42,6 @@ export const syncNow = (): Promise<void> => {
   return running;
 };
 
-// startBackgroundSync runs once at app start and returns a function that stops it.
 export const startBackgroundSync = (): (() => void) => {
   const offReconnect = onReconnect(() => void syncNow());
   const onOnline = () => void syncNow();

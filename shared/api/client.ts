@@ -1,7 +1,6 @@
 import { ERROR_MESSAGES } from '../constants/errors';
 import { setOffline } from './connectivity';
 
-// No response within this time counts as offline; otherwise a screen hangs on loading without a network.
 const REQUEST_TIMEOUT_MS = 10_000;
 // 502/503/504 come from a proxy with no server behind it, 530 from a Cloudflare Tunnel with no server.
 const GATEWAY_DOWN_STATUSES = new Set([502, 503, 504, 530]);
@@ -24,16 +23,13 @@ export const isNetworkError = (error: unknown): boolean =>
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface RequestOptions {
-  // false sends the request without a token (sign-in and sign-up)
   auth?: boolean;
-  // another profile's token instead of the current one (checked when switching profiles)
   token?: string;
 }
 
 export interface ApiClientConfig {
   baseUrl: string;
   getToken: () => string | null | Promise<string | null>;
-  // a 401 for the current session: the token expired or was revoked
   onSessionExpired: () => void | Promise<void>;
   offlineMessage: string;
   serverErrorMessage: (status: number) => string;
@@ -53,7 +49,6 @@ const readJson = async (response: Response): Promise<unknown> => {
   try {
     return await response.json();
   } catch {
-    // the body is not JSON, for example a proxy error
     return null;
   }
 };

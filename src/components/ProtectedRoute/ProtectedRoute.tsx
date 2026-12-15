@@ -6,7 +6,6 @@ interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
-// Redirects to sign-in when the session expires (the server answered 401).
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const [user, setUser] = useState<LocalUser | null>(() => getCurrentUser());
 

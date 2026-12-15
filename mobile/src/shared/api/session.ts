@@ -1,5 +1,3 @@
-// Sign-in sessions on the device: the current user and the tokens of every profile
-// that signed in here, for quick profile switching.
 import { ERROR_MESSAGES } from '../../../../shared/constants/errors';
 import { getStorageItem, removeStorageItem, setStorageItem } from '../storage/asyncStorage';
 
@@ -73,7 +71,6 @@ export const setCurrentUser = async (user: LocalUser | null): Promise<void> => {
   }
 };
 
-// expireCurrentSession handles a 401: the token expired or was revoked, so the profile signs out.
 export const expireCurrentSession = async (): Promise<void> => {
   const user = await getStorageItem<LocalUser>(CURRENT_USER_KEY);
   if (!user) {
@@ -89,8 +86,7 @@ export const getUserId = async (): Promise<string | null> => {
   return user?.id ?? null;
 };
 
-// requireUserId returns the signed-in user id or throws "not authorized".
-// It lives here rather than in localAuth so that data modules (words, records) can import it without a cycle
+// Lives here rather than in localAuth so that data modules (words, records) can import it without a cycle
 // localAuth → legacyMigration → wordsApi → localAuth.
 export const requireUserId = async (): Promise<string> => {
   const userId = await getUserId();

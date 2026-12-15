@@ -1,4 +1,3 @@
-// Package dedupe detects duplicate words. The frontend used to do it; now only the server does.
 package dedupe
 
 import (
@@ -6,7 +5,6 @@ import (
 	"strings"
 )
 
-// Values returns the word in three languages: the main field, or the translation when it is empty.
 type Values struct {
 	Ru, En, Ko       string
 	TrRu, TrEn, TrKo string
@@ -33,15 +31,12 @@ func Normalized(w Values) []string {
 	return out
 }
 
-// Key is a comparison key; it is empty when the word has no values.
 func Key(w Values) string { return strings.Join(Normalized(w), "|") }
 
-// Equal reports whether both words have at least two languages and the same values.
 func Equal(a, b []string) bool {
 	return len(a) >= 2 && slices.Equal(a, b)
 }
 
-// Index holds existing words to check new ones against.
 type Index struct {
 	keys map[string]bool
 }
@@ -54,14 +49,12 @@ func NewIndex(existing []Values) *Index {
 	return idx
 }
 
-// Add remembers a word; words with fewer than two languages are never duplicates and are not stored.
 func (i *Index) Add(w Values) {
 	if n := Normalized(w); len(n) >= 2 {
 		i.keys[strings.Join(n, "|")] = true
 	}
 }
 
-// Has reports whether the word is already present.
 func (i *Index) Has(w Values) bool {
 	n := Normalized(w)
 	return len(n) >= 2 && i.keys[strings.Join(n, "|")]

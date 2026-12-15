@@ -5,5 +5,4 @@ export interface CheckDuplicatesResult {
   uniqueWordsCount: number;
 }
 
-// The server finds and removes repeats; the newest of equal words stays.
 export const checkAndRemoveDuplicates = (): Promise<CheckDuplicatesResult> => dedupeWords();

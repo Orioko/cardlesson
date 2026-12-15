@@ -53,8 +53,6 @@ export const useLanguageSettings = (): UseLanguageSettingsReturn => {
       saveAppLanguage(appLanguage);
       setBackupReminderLocal(backupReminder);
       void i18n.changeLanguage(appLanguage);
-      // The local copy is already updated, so the screen changes at once and the server gets the settings
-      // in the background (or later, when it is reachable).
       const userId = getUserId();
       if (userId) {
         saveSettings(userId, {

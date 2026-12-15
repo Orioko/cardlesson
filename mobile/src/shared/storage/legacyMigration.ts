@@ -5,9 +5,7 @@ import type { LocalUser } from '../api/session';
 import { getStorageItem, setStorageItem } from './asyncStorage';
 import { getLegacyUsers } from './userStorage';
 
-// Before the server, profiles, words and records lived only in AsyncStorage.
-// The first sign-in with the same email moves all of it to the server.
-// The old data stays as a fallback copy.
+// Legacy data is not deleted after the migration and stays as a fallback copy.
 const MIGRATED_KEY_PREFIX = 'cardlesson_legacy_migrated_';
 
 interface LegacyRecord {

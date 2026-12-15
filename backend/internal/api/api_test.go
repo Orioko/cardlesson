@@ -31,7 +31,6 @@ func newTestServer(t *testing.T) *httptest.Server {
 	return srv
 }
 
-// call sends a request and decodes the JSON response into out unless out is nil.
 func call(t *testing.T, srv *httptest.Server, method, path, token string, body any, out any) int {
 	t.Helper()
 	var rd io.Reader
@@ -115,7 +114,6 @@ func TestAuthFlow(t *testing.T) {
 	if code := call(t, srv, "GET", "/api/auth/me", login.Token, nil, nil); code != http.StatusUnauthorized {
 		t.Fatalf("токен после выхода: код %d", code)
 	}
-	// signing out of the second session leaves the first one alive
 	if code := call(t, srv, "GET", "/api/auth/me", auth.Token, nil, nil); code != http.StatusOK {
 		t.Fatalf("первая сессия: код %d", code)
 	}
@@ -138,7 +136,6 @@ func TestWordsCRUDAndIsolation(t *testing.T) {
 		t.Fatalf("неожиданное слово: %+v", created)
 	}
 
-	// a word added offline keeps its own date; a date in the future is replaced with the server time
 	var offline wordJSON
 	call(t, srv, "POST", "/api/words", anna, map[string]any{"ru": "Дом", "en": "House", "createdAt": "2026-01-02T03:04:05.000Z"}, &offline)
 	if offline.CreatedAt != "2026-01-02T03:04:05.000Z" {
@@ -161,12 +158,10 @@ func TestWordsCRUDAndIsolation(t *testing.T) {
 	if code := call(t, srv, "POST", "/api/words", anna, map[string]any{"ru": "Один"}, nil); code != http.StatusBadRequest {
 		t.Fatalf("одно поле: код %d", code)
 	}
-	// the same word of another user is not a duplicate
 	if code := call(t, srv, "POST", "/api/words", bob, dup, nil); code != http.StatusCreated {
 		t.Fatalf("слово второго пользователя: код %d", code)
 	}
 
-	// another user's word is neither visible nor editable
 	if code := call(t, srv, "PATCH", "/api/words/"+created.ID, bob, map[string]any{"ru": "взлом"}, nil); code != http.StatusNotFound {
 		t.Fatalf("PATCH чужого: код %d", code)
 	}
@@ -206,7 +201,6 @@ func TestImportAndDedupe(t *testing.T) {
 	tok := registerUser(t, srv, "anna@mail.com")
 	call(t, srv, "POST", "/api/words", tok, map[string]any{"ru": "Кот", "en": "Cat"}, nil)
 
-	// an export file with id, userId and createdAt, as the frontend writes it
 	req := map[string]any{"words": []map[string]any{
 		{"id": "word_1", "userId": "old", "ru": "Собака", "en": "Dog", "createdAt": "2025-01-02T03:04:05.000Z"},
 		{"ru": "cat", "en": "кот"},    // duplicate of a stored word
@@ -231,7 +225,6 @@ func TestImportAndDedupe(t *testing.T) {
 		t.Fatalf("ждали 3 слова, новое первым: %+v", words)
 	}
 
-	// a duplicate created by an edit is removed by dedupe
 	call(t, srv, "PATCH", "/api/words/"+words[1].ID, tok, map[string]any{"ru": "кот", "en": "CAT"}, nil)
 	var d dedupeResponse
 	if code := call(t, srv, "POST", "/api/words/dedupe", tok, nil, &d); code != http.StatusOK || d.DuplicatesCount != 1 || d.UniqueWordsCount != 2 {
@@ -259,7 +252,6 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("сохранённые настройки: %+v", st)
 	}
 
-	// the backup reminder is enabled explicitly and survives requests without the field (the mobile app)
 	on := true
 	call(t, srv, "PUT", "/api/settings", tok, settingsInput{AppLanguage: "ru", SelectedLanguages: []string{"ru", "en"}, BackupReminder: &on}, &st)
 	if !st.BackupReminder {
@@ -359,7 +351,6 @@ func TestRejectsUnknownFieldsAndHugeBody(t *testing.T) {
 func TestLoginLimitPerAccount(t *testing.T) {
 	srv := newTestServer(t)
 	registerUser(t, srv, "victim@mail.com")
-	// different IPs do not help: the per-login limit is shared
 	st, _ := store.Open(filepath.Join(t.TempDir(), "x.db"))
 	defer st.Close()
 	s := New(config.Config{SessionTTL: time.Hour}, st)

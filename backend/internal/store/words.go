@@ -6,7 +6,6 @@ import (
 	"errors"
 )
 
-// Word is a card: main values and translations in three languages.
 type Word struct {
 	ID        string
 	UserID    string
@@ -21,7 +20,6 @@ type Word struct {
 
 const wordColumns = "id, user_id, ru, en, ko, tr_ru, tr_en, tr_ko, created_at"
 
-// ListWords returns the user's words, newest first (the order the frontend used).
 func (s *Store) ListWords(ctx context.Context, userID string) ([]Word, error) {
 	rows, err := s.db.QueryContext(ctx,
 		"SELECT "+wordColumns+" FROM words WHERE user_id = ? ORDER BY created_at DESC, rowid DESC", userID)
@@ -46,7 +44,6 @@ func (s *Store) CountWords(ctx context.Context, userID string) (int, error) {
 	return n, err
 }
 
-// InsertWords adds words in one transaction and sets their IDs (and the time when it is not set).
 func (s *Store) InsertWords(ctx context.Context, userID string, words []Word) ([]Word, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -84,7 +81,6 @@ func (s *Store) GetWord(ctx context.Context, userID, id string) (Word, error) {
 	return w, err
 }
 
-// UpdateWord overwrites the texts of a word; another user's or a deleted word is ErrNotFound.
 func (s *Store) UpdateWord(ctx context.Context, w Word) error {
 	res, err := s.db.ExecContext(ctx,
 		"UPDATE words SET ru = ?, en = ?, ko = ?, tr_ru = ?, tr_en = ?, tr_ko = ? WHERE id = ? AND user_id = ?",
@@ -103,7 +99,6 @@ func (s *Store) DeleteWord(ctx context.Context, userID, id string) error {
 	return requireOne(res)
 }
 
-// DeleteWords removes a batch of the user's words in one transaction.
 func (s *Store) DeleteWords(ctx context.Context, userID string, ids []string) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {

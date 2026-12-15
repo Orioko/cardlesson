@@ -35,7 +35,6 @@ export const WordsProvider = ({ children }: WordsProviderProps) => {
       }
     } catch (error) {
       console.error('Failed to load words:', error);
-      // a background refresh keeps what is already shown
       if (requestId === requestIdRef.current && !silent) {
         setWords([]);
       }
@@ -57,7 +56,6 @@ export const WordsProvider = ({ children }: WordsProviderProps) => {
 
   const refreshWords = useCallback(() => loadWords(true), [loadWords]);
 
-  // Offline changes are sent in the background, then the dictionary reloads from the server.
   useEffect(() => {
     const stop = startBackgroundSync();
     const offSynced = onSynced(() => void loadWords(true));

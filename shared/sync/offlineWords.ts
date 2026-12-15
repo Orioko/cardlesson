@@ -1,6 +1,3 @@
-// Offline dictionary: changes show up on the device at once and queue up,
-// and the queue reaches the server in order whenever there is a connection.
-//
 // What the screen shows = the last server copy of the dictionary + the queue of local changes on top.
 //
 // Sync rules:
@@ -8,8 +5,6 @@
 //  - a change the server rejects (word deleted on another device, duplicate, invalid data)
 //    is dropped: retrying is pointless and the server stays the source of truth;
 //  - edits of one word from different devices: the last one sent wins.
-//
-// The module knows nothing about fetch or storage: the web and mobile apps pass them in.
 import type { Word, WordInput } from '../types/word';
 
 export interface KeyValueStorage {
@@ -83,7 +78,6 @@ const applyPatch = <T extends Partial<Word>>(word: T, patch: Partial<Word>): T =
   translations: { ...word.translations, ...(patch.translations ?? {}) },
 });
 
-// service fields that an edit must not change
 const cleanPatch = (patch: Partial<Word>): Partial<Word> => {
   const copy: Partial<Word> = { ...patch };
   delete copy.id;
@@ -144,7 +138,6 @@ export class OfflineWords {
     }
   }
 
-  // Number of changes not yet sent to the server.
   async pendingCount(): Promise<number> {
     return (await this.readQueue()).ops.length;
   }
@@ -163,7 +156,6 @@ export class OfflineWords {
     return words;
   }
 
-  // view is the dictionary as the user sees it: the server copy plus unsent changes.
   async view(): Promise<Word[]> {
     return this.build((await this.snapshot()) ?? [], (await this.readQueue()).ops);
   }
@@ -215,7 +207,6 @@ export class OfflineWords {
         last.id === realId &&
         last.opId !== this.inFlightOpId
       ) {
-        // consecutive edits merge into one
         last.patch = applyPatch(last.patch, clean);
       } else {
         state.ops.push({ opId: randomId(), kind: 'update', id: realId, patch: clean });
@@ -230,7 +221,6 @@ export class OfflineWords {
       const state = await this.readQueue();
       const realId = state.idMap[id] ?? id;
       const hadPendingAdd = state.ops.some((op) => op.kind === 'add' && op.localId === realId);
-      // unsent changes of this word are no longer needed
       state.ops = state.ops.filter((op) =>
         op.kind === 'add' ? op.localId !== realId : op.id !== realId
       );
@@ -325,8 +315,6 @@ export class OfflineWords {
     }
   }
 
-  // fetch returns the dictionary for the screen: it sends the queue and takes a fresh server copy,
-  // and offline returns the saved copy with local changes.
   async fetch(): Promise<Word[]> {
     const synced = await this.flush();
     if (synced && (await this.refreshSnapshot())) {

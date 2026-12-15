@@ -1,4 +1,3 @@
-// Package backup keeps daily copies of the database on the server.
 package backup
 
 import (
@@ -17,12 +16,10 @@ const (
 	suffix = ".db"
 )
 
-// Snapshotter makes a consistent copy of the database (store.Store.Backup).
 type Snapshotter interface {
 	Backup(ctx context.Context, dest string) error
 }
 
-// Daily puts a copy of the database into dir once a day (cardlesson-YYYY-MM-DD.db) and keeps the last keep copies.
 type Daily struct {
 	Store Snapshotter
 	Dir   string
@@ -30,7 +27,6 @@ type Daily struct {
 	Now   func() time.Time
 }
 
-// Run checks every hour whether a copy for today exists, until ctx is cancelled.
 func (d *Daily) Run(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()
@@ -48,8 +44,6 @@ func (d *Daily) Run(ctx context.Context) {
 	}
 }
 
-// EnsureToday makes a copy for today unless it exists and removes the extra old ones.
-// It returns the path of the new copy, or "" if today already had one.
 func (d *Daily) EnsureToday(ctx context.Context) (string, error) {
 	if err := os.MkdirAll(d.Dir, 0o750); err != nil {
 		return "", fmt.Errorf("папка бэкапов: %w", err)

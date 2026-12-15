@@ -1,9 +1,6 @@
 import { getUserScopedStorageKey } from './userSettingsScope';
 
-// Weekly backup of the words to a file (a web setting).
-// Whether it is on is stored on the server with the profile settings, and the localStorage copy
-// allows a synchronous read. The time of the last download is kept only in this browser,
-// since the file is saved on this device.
+// The last download time stays in this browser only: the file is saved on this device.
 
 export const BACKUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
@@ -42,20 +39,16 @@ export const setBackupReminderLocal = (enabled: boolean): void => {
 
 export const getLastBackupAt = (): number => readNumber(LAST_BACKUP_KEY);
 
-// markBackupDone records a download of the words (from the reminder or the Download words button).
 export const markBackupDone = (): void => {
   writeValue(LAST_BACKUP_KEY, String(Date.now()));
   notify();
 };
 
-// snoozeBackupReminder is "Remind me tomorrow".
 export const snoozeBackupReminder = (): void => {
   writeValue(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
   notify();
 };
 
-// isBackupDue: the reminder is on, a week has passed since the last copy (or there was none)
-// and the user has not snoozed it.
 export const isBackupDue = (now = Date.now()): boolean => {
   if (!isBackupReminderEnabled()) {
     return false;

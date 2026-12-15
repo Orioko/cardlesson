@@ -12,7 +12,7 @@ import (
 	"cardlesson/internal/store"
 )
 
-const maxFieldLen = 300 // characters per word field
+const maxFieldLen = 300
 
 type translationsJSON struct {
 	Ru string `json:"ru"`
@@ -20,7 +20,6 @@ type translationsJSON struct {
 	Ko string `json:"ko"`
 }
 
-// wordJSON is a word in the shape the frontend expects (Word in shared/types/word.ts).
 type wordJSON struct {
 	ID           string           `json:"id"`
 	Ru           string           `json:"ru"`
@@ -43,7 +42,6 @@ type wordInput struct {
 	CreatedAt    json.RawMessage   `json:"createdAt"`
 }
 
-// wordPatch is a partial update: only the fields that are present change.
 type wordPatch struct {
 	Ru           *string `json:"ru"`
 	En           *string `json:"en"`
@@ -93,7 +91,6 @@ func cmpOr(a, b string) string {
 	return b
 }
 
-// parseCreatedAt accepts an ISO string or milliseconds; anything else is 0 and the database sets the time.
 func parseCreatedAt(raw json.RawMessage) int64 {
 	if len(raw) == 0 {
 		return 0
@@ -111,7 +108,6 @@ func parseCreatedAt(raw json.RawMessage) int64 {
 	return 0
 }
 
-// validateWord returns an error message or an empty string. A word needs at least two languages.
 func validateWord(w store.Word) string {
 	for _, v := range []string{w.Ru, w.En, w.Ko, w.TrRu, w.TrEn, w.TrKo} {
 		if utf8.RuneCountInString(v) > maxFieldLen {
@@ -193,8 +189,6 @@ type importResponse struct {
 	Words           []wordJSON `json:"words"`
 }
 
-// importWords adds a batch of words: duplicates of stored words and within the batch are skipped,
-// and words with fewer than two languages are reported as errors.
 func (s *Server) importWords(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
 	var req importRequest
@@ -292,7 +286,6 @@ type dedupeResponse struct {
 	UniqueWordsCount int `json:"uniqueWordsCount"`
 }
 
-// dedupeWords removes repeated words; the newest of equal words stays.
 func (s *Server) dedupeWords(w http.ResponseWriter, r *http.Request) {
 	user := currentUser(r)
 	words, err := s.store.ListWords(r.Context(), user.ID) // newest first

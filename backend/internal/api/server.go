@@ -1,4 +1,3 @@
-// Package api implements the CardLesson HTTP API: sign-in, words, settings and timer records.
 package api
 
 import (
@@ -11,9 +10,9 @@ import (
 )
 
 const (
-	smallBody  = 64 << 10 // regular requests
-	importBody = 8 << 20  // dictionary import from a file
-	maxWords   = 20000    // words per user
+	smallBody  = 64 << 10
+	importBody = 8 << 20
+	maxWords   = 20000
 )
 
 type Server struct {
@@ -25,12 +24,10 @@ type Server struct {
 
 func New(cfg config.Config, st *store.Store) *Server {
 	return &Server{
-		cfg:   cfg,
-		store: st,
-		// 10 sign-in attempts in a row per IP, then one every 6 seconds,
+		cfg:       cfg,
+		store:     st,
 		authLimit: newRateLimiter(10, 6*time.Second),
-		// and at most 20 in a row per login from any address, then one every 30 seconds:
-		// guessing the password of one account from many IPs runs into this limit
+		// The per-login limit stops guessing one account's password from many IPs.
 		loginLimit: newRateLimiter(20, 30*time.Second),
 	}
 }
@@ -76,7 +73,6 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
-// RunMaintenance removes expired sessions and resets sign-in limits once an hour.
 func (s *Server) RunMaintenance(ctx context.Context) {
 	ticker := time.NewTicker(time.Hour)
 	defer ticker.Stop()

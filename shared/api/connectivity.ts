@@ -1,12 +1,8 @@
-// Server reachability: the API client reports every successful and failed request,
-// and data comes from the saved copy while offline.
+// The offline banner appears when the connection drops, hides after BANNER_AUTO_HIDE_MS or on close,
+// and shows again only after the connection comes back and drops again.
 //
-// The offline banner should not get in the way: it appears when the connection drops,
-// hides after BANNER_AUTO_HIDE_MS or on close, and shows again
-// only after the connection comes back and drops again, not on every screen.
-//
-// No React here: shared/ resolves packages from the root node_modules, and the mobile app
-// must use its own React. Each app wraps subscribeConnectivity in its own hook.
+// No React here: shared/ resolves packages from the root node_modules, while the mobile app
+// must use its own React. Each app wraps subscribeConnectivity in a hook.
 const BANNER_AUTO_HIDE_MS = 6000;
 
 let offline = false;
@@ -38,7 +34,6 @@ const hideBanner = (): void => {
 export const subscribeConnectivity = (listener: () => void): (() => void) =>
   subscribeTo(listeners, listener);
 
-// onReconnect subscribes to the connection coming back (used by background sync).
 export const onReconnect = (listener: () => void): (() => void) =>
   subscribeTo(reconnectListeners, listener);
 

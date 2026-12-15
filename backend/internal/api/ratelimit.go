@@ -5,14 +5,12 @@ import (
 	"time"
 )
 
-// maxLimiterKeys caps the number of tracked keys, so thousands of addresses in an attack cannot exhaust memory.
 const maxLimiterKeys = 50_000
 
-// rateLimiter is a token bucket per key (IP or login) that stops password guessing.
 type rateLimiter struct {
 	mu       sync.Mutex
 	buckets  map[string]*bucket
-	capacity float64       // attempts allowed in a row
+	capacity float64
 	refill   time.Duration // time to restore one attempt
 	now      func() time.Time
 }
@@ -31,7 +29,6 @@ func newRateLimiter(capacity int, refill time.Duration) *rateLimiter {
 	}
 }
 
-// Allow spends one attempt for key; false means the attempts are used up for now.
 func (l *rateLimiter) Allow(key string) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -56,7 +53,6 @@ func (l *rateLimiter) Allow(key string) bool {
 	return true
 }
 
-// Cleanup forgets keys whose buckets have long been full again, so the map does not grow forever.
 func (l *rateLimiter) Cleanup() {
 	l.mu.Lock()
 	defer l.mu.Unlock()

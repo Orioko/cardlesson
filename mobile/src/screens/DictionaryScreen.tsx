@@ -210,7 +210,6 @@ export const DictionaryScreen = () => {
   useFocusEffect(
     useCallback(() => {
       void loadWordsData();
-      // background sync is done: reload the dictionary with real ids for new words
       return onSynced(() => void loadWordsData());
     }, [loadWordsData])
   );
@@ -451,7 +450,6 @@ export const DictionaryScreen = () => {
         onFlip={() => handleToggleCardFlip(item.id)}
         onEdit={() => handleStartEditWord(item)}
         onDelete={() => {
-          // as on the web, deleting needs a confirmation
           Alert.alert(t('confirmDeleteWord'), primaryText, [
             { text: t('cancel'), style: 'cancel' },
             {

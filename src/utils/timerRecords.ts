@@ -10,8 +10,6 @@ export interface TimerRecord {
 
 const MAX_RECORDS_PER_DURATION = 5;
 
-// Records survive offline: they queue in the browser and reach the server
-// as soon as it is reachable. The last server response is kept too, to show records offline.
 const pendingKey = (userId: string): string => `timer_records_pending_${userId}`;
 const cacheKey = (userId: string): string => `timer_records_cache_${userId}`;
 
@@ -70,7 +68,6 @@ export const getTimerRecords = async (): Promise<Record<number, TimerRecord[]>> 
   return groupByMinutes([...fromServer, ...readList(pendingKey(userId))]);
 };
 
-// flushPendingTimerRecords sends records made offline.
 export const flushPendingTimerRecords = async (): Promise<void> => {
   const userId = getUserId();
   if (!userId) {
@@ -115,7 +112,6 @@ export const clearTimerRecords = async (): Promise<void> => {
   writeList(cacheKey(userId), []);
 };
 
-// hasPendingTimerRecords reports whether some records have not reached the server.
 export const hasPendingTimerRecords = (): boolean => {
   const userId = getUserId();
   return Boolean(userId) && readList(pendingKey(userId as string)).length > 0;

@@ -2,7 +2,6 @@ package store
 
 import "context"
 
-// MaxRecordsPerDuration is how many recent results are kept for each timer duration.
 const MaxRecordsPerDuration = 5
 
 type TimerRecord struct {
@@ -11,7 +10,6 @@ type TimerRecord struct {
 	Date           int64 // unix ms
 }
 
-// ListTimerRecords returns the last MaxRecordsPerDuration results for each duration, newest first.
 func (s *Store) ListTimerRecords(ctx context.Context, userID string) ([]TimerRecord, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT minutes, words_completed, date FROM (
@@ -34,7 +32,6 @@ func (s *Store) ListTimerRecords(ctx context.Context, userID string) ([]TimerRec
 	return out, rows.Err()
 }
 
-// AddTimerRecord saves a result and removes the ones over the limit for its duration.
 func (s *Store) AddTimerRecord(ctx context.Context, userID string, r TimerRecord) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {

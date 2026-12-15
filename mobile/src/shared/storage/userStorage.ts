@@ -1,9 +1,5 @@
 import { getStorageItem, setStorageItem } from './asyncStorage';
 
-// Profiles of the old serverless version (the registered_users key in AsyncStorage).
-// They are only read now, to move their data to the server at the first sign-in
-// (see legacyMigration.ts). New profiles are created on the server.
-
 interface LegacyUser {
   email: string;
   id: string;
@@ -21,8 +17,7 @@ export const getLegacyUsers = async (): Promise<LegacyUser[]> => {
   );
 };
 
-// scrubLegacyPasswords removes passwords from old-version profiles, which stored them as plain text.
-// The migration needs only id and email.
+// Old versions stored passwords as plain text; the migration needs only id and email.
 export const scrubLegacyPasswords = async (): Promise<void> => {
   const users = await getStorageItem<unknown>(USERS_STORAGE_KEY);
   if (!Array.isArray(users) || !users.some((u) => u && typeof u === 'object' && 'password' in u)) {

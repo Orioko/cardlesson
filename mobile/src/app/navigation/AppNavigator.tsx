@@ -27,7 +27,6 @@ export const AppNavigator = () => {
   const [currentUser, setCurrentUser] = useState<LocalUser | null>(null);
   const [isAuthResolved, setIsAuthResolved] = useState<boolean>(false);
 
-  // changes made offline reach the server while the user is signed in
   const currentUserId = currentUser?.id;
   useEffect(() => {
     if (!currentUserId) {
@@ -36,7 +35,6 @@ export const AppNavigator = () => {
     return startBackgroundSync();
   }, [currentUserId]);
 
-  // older versions kept passwords in AsyncStorage as plain text
   useEffect(() => {
     void scrubLegacyPasswords();
   }, []);
