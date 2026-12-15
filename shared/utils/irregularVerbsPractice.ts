@@ -8,6 +8,34 @@ export const VERB_FORMS: readonly VerbForm[] = ['base', 'past', 'participle'];
 // How many verbs a session takes; 0 means all.
 export const VERB_SESSION_SIZES = [10, 20, 0] as const;
 
+export const VERB_FORM_LABEL_KEYS: Record<VerbForm, string> = {
+  base: 'verbFormBase',
+  past: 'verbFormPast',
+  participle: 'verbFormParticiple',
+};
+
+export interface PracticeSettings {
+  forms: VerbForm[];
+  size: number;
+}
+
+export const DEFAULT_PRACTICE_SETTINGS: PracticeSettings = {
+  forms: ['past', 'participle'],
+  size: 10,
+};
+
+const isSessionSize = (value: unknown): value is number =>
+  VERB_SESSION_SIZES.some((size) => size === value);
+
+export const normalizePracticeSettings = (stored: unknown): PracticeSettings => {
+  const { forms, size } = (stored ?? {}) as { forms?: unknown; size?: unknown };
+  const validForms = Array.isArray(forms) ? VERB_FORMS.filter((form) => forms.includes(form)) : [];
+  return {
+    forms: validForms.length > 0 ? validForms : [...DEFAULT_PRACTICE_SETTINGS.forms],
+    size: isSessionSize(size) ? size : DEFAULT_PRACTICE_SETTINGS.size,
+  };
+};
+
 const normalize = (value: string): string => value.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export const getFormVariants = (expected: string): string[] =>

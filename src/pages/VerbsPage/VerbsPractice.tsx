@@ -11,11 +11,12 @@ import {
   createVerbSession,
   type VerbForm,
   type VerbSession,
+  VERB_FORM_LABEL_KEYS,
+  type PracticeSettings,
 } from '../../../shared/utils/irregularVerbsPractice';
 import GradientButton from '../../components/GradientButton';
 import styles from './VerbsPage.module.scss';
-import { FORM_LABEL_KEYS } from './verbFormLabels';
-import { loadSettings, saveSettings, type PracticeSettings } from './practiceSettings';
+import { loadSettings, saveSettings } from './practiceSettings';
 import { VerbQuestion } from './VerbQuestion';
 
 export const VerbsPractice = () => {
@@ -51,7 +52,7 @@ export const VerbsPractice = () => {
           {VERB_FORMS.map((form) => (
             <label key={form} className={styles.checkboxRow}>
               <Checkbox checked={settings.forms.includes(form)} onChange={() => toggleForm(form)} />
-              <span>{t(FORM_LABEL_KEYS[form])}</span>
+              <span>{t(VERB_FORM_LABEL_KEYS[form])}</span>
             </label>
           ))}
           {settings.forms.length === 0 && (

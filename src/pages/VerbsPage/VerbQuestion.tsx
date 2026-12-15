@@ -11,9 +11,9 @@ import {
   type VerbAnswers,
   type VerbCheck,
   type VerbForm,
+  VERB_FORM_LABEL_KEYS,
 } from '../../../shared/utils/irregularVerbsPractice';
 import styles from './VerbsPage.module.scss';
-import { FORM_LABEL_KEYS } from './verbFormLabels';
 import { useSpeakVerb } from './useSpeakVerb';
 
 interface QuestionProps {
@@ -76,7 +76,7 @@ export const VerbQuestion = ({ verb, forms, onAnswered }: QuestionProps) => {
           const state = check ? (check[form] ? 'correct' : 'incorrect') : 'idle';
           return (
             <label key={form} className={styles.field}>
-              <span className={styles.fieldLabel}>{t(FORM_LABEL_KEYS[form])}</span>
+              <span className={styles.fieldLabel}>{t(VERB_FORM_LABEL_KEYS[form])}</span>
               <InputText
                 ref={index === 0 ? firstInputRef : undefined}
                 value={answers[form] ?? ''}

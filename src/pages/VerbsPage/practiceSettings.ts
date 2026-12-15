@@ -1,25 +1,16 @@
 import {
-  VERB_FORMS,
-  VERB_SESSION_SIZES,
-  type VerbForm,
+  normalizePracticeSettings,
+  type PracticeSettings,
 } from '../../../shared/utils/irregularVerbsPractice';
 
 const SETTINGS_KEY = 'verbs_practice_settings';
 
-export interface PracticeSettings {
-  forms: VerbForm[];
-  size: number;
-}
-
 export const loadSettings = (): PracticeSettings => {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Partial<PracticeSettings>) : {};
-    const forms = (parsed.forms ?? []).filter((f): f is VerbForm => VERB_FORMS.includes(f));
-    const size = VERB_SESSION_SIZES.includes(parsed.size as 0) ? (parsed.size as number) : 10;
-    return { forms: forms.length > 0 ? forms : ['past', 'participle'], size };
+    return normalizePracticeSettings(raw ? JSON.parse(raw) : null);
   } catch {
-    return { forms: ['past', 'participle'], size: 10 };
+    return normalizePracticeSettings(null);
   }
 };
 
