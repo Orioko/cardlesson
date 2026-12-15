@@ -240,7 +240,6 @@ export const TimerScreen = () => {
       <Text style={styles.timerText}>{formatTime(timerState.timeLeft)}</Text>
       <SectionCard>
         <View style={styles.card}>
-          {/* лицо — русское слово (или первое заполненное), ниже — остальные переводы без пустых */}
           <Text style={styles.cardText}>{currentWord.ru || currentWord.en || currentWord.ko}</Text>
           <Text style={styles.cardSecondary}>
             {[currentWord.en, currentWord.ko]

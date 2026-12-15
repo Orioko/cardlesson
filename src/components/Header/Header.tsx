@@ -195,7 +195,7 @@ const Header = ({ title, showExitButton = true, showNavigation = false }: Header
             />
           </div>
         </div>
-        {/* плашка внутри шапки: её высоту учитывает --header-height, контент не перекрывается */}
+        {/* The banner sits inside the header, so --header-height includes it and never covers content. */}
         {showOfflineBanner && (
           <div className={styles.offlineBanner} role="status">
             <span>

@@ -29,17 +29,17 @@ func Load() (Config, error) {
 	}
 	days, err := strconv.Atoi(env("CARDLESSON_SESSION_DAYS", "90"))
 	if err != nil || days < 1 {
-		return Config{}, fmt.Errorf("CARDLESSON_SESSION_DAYS: нужно целое число дней больше 0")
+		return Config{}, fmt.Errorf("CARDLESSON_SESSION_DAYS: must be a whole number of days above 0")
 	}
 	cfg.SessionTTL = time.Duration(days) * 24 * time.Hour
 	cfg.BackupDir = env("CARDLESSON_BACKUP_DIR", filepath.Join(filepath.Dir(cfg.DBPath), "backups"))
 	cfg.BackupKeep, err = strconv.Atoi(env("CARDLESSON_BACKUP_KEEP", "14"))
 	if err != nil || cfg.BackupKeep < 0 {
-		return Config{}, fmt.Errorf("CARDLESSON_BACKUP_KEEP: нужно целое число от 0 (0 — без автобэкапа)")
+		return Config{}, fmt.Errorf("CARDLESSON_BACKUP_KEEP: must be a whole number from 0 (0 disables backups)")
 	}
 	for _, o := range cfg.AllowedOrigins {
 		if !strings.HasPrefix(o, "http://") && !strings.HasPrefix(o, "https://") {
-			return Config{}, fmt.Errorf("CARDLESSON_ALLOWED_ORIGINS: %q — нужен адрес вида https://orioko.github.io без пути", o)
+			return Config{}, fmt.Errorf("CARDLESSON_ALLOWED_ORIGINS: %q must be an origin such as https://orioko.github.io, without a path", o)
 		}
 	}
 	return cfg, nil

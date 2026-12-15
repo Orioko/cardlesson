@@ -32,7 +32,7 @@ const VerbsPage = () => {
           allowEmpty={false}
           className={styles.tabs}
         />
-        {/* обе вкладки остаются смонтированными: подсмотреть в таблицу, не сбросив тренировку */}
+        {/* Both tabs stay mounted, so a look at the table does not reset the practice. */}
         <div className={tab === 'practice' ? styles.tabPanel : styles.hidden}>
           <VerbsPractice />
         </div>

@@ -26,10 +26,10 @@ func TestDailyKeepsOneCopyPerDayAndPrunes(t *testing.T) {
 	for i := 0; i < 5; i++ {
 		path, err := d.EnsureToday(ctx)
 		if err != nil || path == "" {
-			t.Fatalf("день %d: path=%q err=%v", i, path, err)
+			t.Fatalf("day %d: path=%q err=%v", i, path, err)
 		}
 		if again, err := d.EnsureToday(ctx); err != nil || again != "" {
-			t.Fatalf("день %d повторно: path=%q err=%v", i, again, err)
+			t.Fatalf("day %d again: path=%q err=%v", i, again, err)
 		}
 		day = day.AddDate(0, 0, 1)
 	}
@@ -44,12 +44,12 @@ func TestDailyKeepsOneCopyPerDayAndPrunes(t *testing.T) {
 	}
 	want := []string{"cardlesson-2026-01-03.db", "cardlesson-2026-01-04.db", "cardlesson-2026-01-05.db"}
 	if !slices.Equal(names, want) {
-		t.Fatalf("копии: %v, ждали %v", names, want)
+		t.Fatalf("copies: %v, want %v", names, want)
 	}
 
 	copyDB, err := store.Open(filepath.Join(d.Dir, want[2]))
 	if err != nil {
-		t.Fatalf("копия не открывается: %v", err)
+		t.Fatalf("copy does not open: %v", err)
 	}
 	copyDB.Close()
 }

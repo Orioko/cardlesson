@@ -32,9 +32,9 @@ func (d *Daily) Run(ctx context.Context) {
 	defer ticker.Stop()
 	for {
 		if path, err := d.EnsureToday(ctx); err != nil {
-			slog.Error("бэкап базы не сделан", "err", err)
+			slog.Error("database backup failed", "err", err)
 		} else if path != "" {
-			slog.Info("бэкап базы сохранён", "file", path)
+			slog.Info("database backup saved", "file", path)
 		}
 		select {
 		case <-ctx.Done():
@@ -46,7 +46,7 @@ func (d *Daily) Run(ctx context.Context) {
 
 func (d *Daily) EnsureToday(ctx context.Context) (string, error) {
 	if err := os.MkdirAll(d.Dir, 0o750); err != nil {
-		return "", fmt.Errorf("папка бэкапов: %w", err)
+		return "", fmt.Errorf("backup directory: %w", err)
 	}
 	now := time.Now
 	if d.Now != nil {

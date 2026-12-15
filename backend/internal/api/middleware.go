@@ -85,10 +85,10 @@ func logAndRecover(next http.Handler) http.Handler {
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		defer func() {
 			if p := recover(); p != nil {
-				slog.Error("паника в обработчике", "path", r.URL.Path, "panic", p, "stack", string(debug.Stack()))
+				slog.Error("handler panic", "path", r.URL.Path, "panic", p, "stack", string(debug.Stack()))
 				writeError(rec, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 			}
-			slog.Info("запрос", "method", r.Method, "path", r.URL.Path, "status", rec.status,
+			slog.Info("request", "method", r.Method, "path", r.URL.Path, "status", rec.status,
 				"ms", time.Since(start).Milliseconds())
 		}()
 		rec.Header().Set("X-Content-Type-Options", "nosniff")

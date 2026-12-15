@@ -19,11 +19,11 @@ import (
 	"cardlesson/internal/store"
 )
 
-const usage = `Команды cardlesson:
-  serve                  запустить сервер (по умолчанию)
-  set-password <логин>   задать пользователю новый пароль (читается из stdin) и закрыть его сессии
-  backup <файл>          целостная копия базы в файл, можно делать на живом сервере
-  healthcheck            проверить, что сервер отвечает (для Docker)`
+const usage = `cardlesson commands:
+  serve                  run the server (default)
+  set-password <login>   set a new password (read from stdin) and close all sessions of the user
+  backup <file>          consistent copy of the database, safe on a running server
+  healthcheck            check that the server responds (for Docker)`
 
 func main() {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
@@ -48,7 +48,7 @@ func run(args []string) error {
 
 	st, err := store.Open(cfg.DBPath)
 	if err != nil {
-		return fmt.Errorf("база %s: %w", cfg.DBPath, err)
+		return fmt.Errorf("database %s: %w", cfg.DBPath, err)
 	}
 	defer st.Close()
 
@@ -57,20 +57,20 @@ func run(args []string) error {
 		return serve(cfg, st)
 	case "set-password":
 		if len(args) != 2 {
-			return errors.New("укажи логин: cardlesson set-password <логин>")
+			return errors.New("login required: cardlesson set-password <login>")
 		}
 		return setPassword(st, args[1])
 	case "backup":
 		if len(args) != 2 {
-			return errors.New("укажи файл: cardlesson backup /data/backup.db")
+			return errors.New("file required: cardlesson backup /data/backup.db")
 		}
 		if err := st.Backup(context.Background(), args[1]); err != nil {
 			return err
 		}
-		fmt.Println("Копия базы сохранена в", args[1])
+		fmt.Println("Database copy saved to", args[1])
 		return nil
 	default:
-		return fmt.Errorf("неизвестная команда %q\n\n%s", command, usage)
+		return fmt.Errorf("unknown command %q\n\n%s", command, usage)
 	}
 }
 
@@ -95,7 +95,7 @@ func serve(cfg config.Config, st *store.Store) error {
 	}
 	errCh := make(chan error, 1)
 	go func() {
-		slog.Info("CardLesson API запущен", "addr", cfg.Addr, "db", cfg.DBPath, "origins", cfg.AllowedOrigins)
+		slog.Info("CardLesson API started", "addr", cfg.Addr, "db", cfg.DBPath, "origins", cfg.AllowedOrigins)
 		errCh <- srv.ListenAndServe()
 	}()
 
@@ -104,7 +104,7 @@ func serve(cfg config.Config, st *store.Store) error {
 		return err
 	case <-ctx.Done():
 	}
-	slog.Info("останавливаюсь")
+	slog.Info("shutting down")
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
@@ -114,15 +114,15 @@ func setPassword(st *store.Store, login string) error {
 	ctx := context.Background()
 	user, err := st.UserByLogin(ctx, api.NormalizeLogin(login))
 	if errors.Is(err, store.ErrNotFound) {
-		return fmt.Errorf("пользователь %q не найден", login)
+		return fmt.Errorf("user %q not found", login)
 	}
 	if err != nil {
 		return err
 	}
-	fmt.Fprint(os.Stderr, "Новый пароль: ")
+	fmt.Fprint(os.Stderr, "New password: ")
 	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
 	if err != nil && line == "" {
-		return errors.New("пароль не введён")
+		return errors.New("no password entered")
 	}
 	password := strings.TrimRight(line, "\r\n")
 	if msg := api.ValidatePassword(password); msg != "" {
@@ -138,7 +138,7 @@ func setPassword(st *store.Store, login string) error {
 	if err := st.DeleteUserSessions(ctx, user.ID); err != nil {
 		return err
 	}
-	fmt.Println("Пароль изменён, все входы пользователя закрыты.")
+	fmt.Println("Password changed, all sessions of the user are closed.")
 	return nil
 }
 

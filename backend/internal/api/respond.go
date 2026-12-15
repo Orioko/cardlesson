@@ -18,7 +18,7 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.WriteHeader(status)
 	if v != nil {
 		if err := json.NewEncoder(w).Encode(v); err != nil {
-			slog.Warn("ответ не отправлен", "err", err)
+			slog.Warn("response not sent", "err", err)
 		}
 	}
 }
@@ -28,7 +28,7 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 }
 
 func internalError(w http.ResponseWriter, r *http.Request, err error) {
-	slog.Error("ошибка сервера", "method", r.Method, "path", r.URL.Path, "err", err)
+	slog.Error("server error", "method", r.Method, "path", r.URL.Path, "err", err)
 	writeError(w, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 }
 
