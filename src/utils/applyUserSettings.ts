@@ -1,4 +1,4 @@
-import i18n from '../../i18n';
+import i18n from '../i18n';
 import { getUserId } from '../api/session';
 import { fetchSettings, flushPendingSettings, type ServerSettings } from '../api/settingsApi';
 import { getAppLanguage } from './appLanguageStorage';

@@ -20,7 +20,7 @@ const initApp = async () => {
   scrubLegacyPasswords();
 
   try {
-    const i18nPromise = import('../i18n');
+    const i18nPromise = import('./i18n');
     const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 3000));
 
     await Promise.race([i18nPromise, timeoutPromise]);

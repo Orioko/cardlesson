@@ -3,40 +3,49 @@ import { copyFileSync } from 'fs';
 import { join } from 'path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const copy404Plugin = () => {
-  return {
-    name: 'copy-404',
-    closeBundle() {
-      try {
-        const distPath = join(process.cwd(), 'dist');
-        const indexPath = join(distPath, 'index.html');
-        const notFoundPath = join(distPath, '404.html');
-        copyFileSync(indexPath, notFoundPath);
-        console.log('✅ 404.html created for GitHub Pages routing support');
-      } catch (error) {
-        console.error('❌ Failed to create 404.html:', error);
-      }
-    },
-  };
+const VENDOR_CHUNKS: Record<string, string> = {
+  react: 'react-vendor',
+  'react-dom': 'react-vendor',
+  'react-router': 'react-vendor',
+  'react-router-dom': 'react-vendor',
+  scheduler: 'react-vendor',
+  primereact: 'prime-vendor',
+  primeicons: 'prime-vendor',
+  i18next: 'i18n-vendor',
+  'react-i18next': 'i18n-vendor',
+  'i18next-browser-languagedetector': 'i18n-vendor',
+  'i18next-http-backend': 'i18n-vendor',
 };
 
-// Content-Security-Policy для продакшн-сборки (на GitHub Pages заголовки задать нельзя, поэтому <meta>).
-// Если на страницу и попадёт чужой скрипт, он не сможет загрузиться с другого сайта
-// и не отправит токен входа никуда, кроме нашего API.
-// В dev-режиме не включается: Vite там использует inline-скрипты.
+const vendorChunk = (id: string): string | undefined => {
+  const packageName = id.match(/.*node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/)?.[1];
+  return packageName ? (VENDOR_CHUNKS[packageName] ?? 'vendor') : undefined;
+};
+
+// GitHub Pages answers unknown paths with 404.html, so a copy of the app lets the router handle deep links.
+const spaFallbackPlugin = (): Plugin => ({
+  name: 'spa-fallback',
+  apply: 'build',
+  closeBundle() {
+    const dist = join(process.cwd(), 'dist');
+    copyFileSync(join(dist, 'index.html'), join(dist, '404.html'));
+  },
+});
+
+// GitHub Pages cannot set response headers, so the policy goes into a <meta> tag of the production build.
+// An injected script can neither load code from another origin nor send the session token anywhere but the API.
+// Dev mode is left out because Vite injects inline scripts there.
 const cspPlugin = (apiUrl: string): Plugin => {
   let apiOrigin = '';
   try {
     apiOrigin = new URL(apiUrl).origin;
   } catch {
-    throw new Error(
-      `VITE_API_URL должен быть адресом вида https://api.example.com, получено: "${apiUrl}"`
-    );
+    throw new Error(`VITE_API_URL must be an origin like https://api.example.com, got "${apiUrl}"`);
   }
   const policy = [
     "default-src 'self'",
     "script-src 'self'",
-    // PrimeReact задаёт часть стилей атрибутом style
+    // PrimeReact sets some styles through the style attribute.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
@@ -61,26 +70,13 @@ export default defineConfig(({ mode }) => ({
   base: '/cardlesson/',
   plugins: [
     react(),
-    copy404Plugin(),
+    spaFallbackPlugin(),
     cspPlugin(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || 'http://localhost:8080'),
   ],
   build: {
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-i18next')) {
-              return 'react-vendor';
-            }
-            if (id.includes('primereact') || id.includes('primeicons')) {
-              return 'prime-vendor';
-            }
-            if (id.includes('i18next')) {
-              return 'i18n-vendor';
-            }
-            return 'vendor';
-          }
-        },
+        manualChunks: vendorChunk,
       },
     },
     chunkSizeWarningLimit: 1000,
