@@ -5,7 +5,8 @@ import { OverlayPanel } from 'primereact/overlaypanel';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { dismissOfflineBanner, useOfflineBanner } from '../../api/connectivity';
+import { dismissOfflineBanner } from '../../../shared/api/connectivity';
+import { useOfflineBanner } from '../../hooks/useOfflineBanner';
 import {
   getCurrentUser,
   getProfileAccounts,

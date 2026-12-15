@@ -1,7 +1,7 @@
 import { isWithinServerHours, RETRY_PENDING_MS } from '../../shared/constants/serverSchedule';
 import { flushPendingTimerRecords, hasPendingTimerRecords } from '../utils/timerRecords';
 import { fetchWords, wordsSync } from '../utils/wordsApi';
-import { isOffline, onReconnect } from './connectivity';
+import { isOffline, onReconnect } from '../../shared/api/connectivity';
 import { getUserId } from './session';
 import { flushPendingSettings, hasPendingSettings } from './settingsApi';
 

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import type { Word } from '../types/word';
-import { transformToWord } from '../utils/wordDataHelpers';
+import type { Word } from '../../shared/types/word';
+import { transformToWord } from '../../shared/utils/wordDataHelpers';
 
 interface UseWordEditProps {
   onWordSaved?: (updatedWord: Word) => void;

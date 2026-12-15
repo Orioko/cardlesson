@@ -9,7 +9,7 @@ import { autoDistributeWords } from '../../utils/languageDetection';
 import { getLanguageLabel, getLanguagePlaceholder } from '../../utils/languageLabels';
 import { getUserId } from '../../utils/localAuth';
 import { getSelectedLanguages } from '../../utils/selectedLanguagesStorage';
-import { createWordInput } from '../../utils/wordDataHelpers';
+import { createWordInput } from '../../../shared/utils/wordDataHelpers';
 import { addWord, updateWord } from '../../utils/wordsApi';
 import GradientButton from '../GradientButton';
 import type { Lang } from '../WordCard/types';

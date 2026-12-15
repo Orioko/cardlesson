@@ -19,7 +19,7 @@ import {
   getPaginatedItems,
   handlePageChange,
 } from '../../utils/paginationUtils';
-import { getTodayWordsCount } from '../../utils/wordDataHelpers';
+import { getTodayWordsCount } from '../../../shared/utils/wordDataHelpers';
 import styles from './DictionaryPage.module.scss';
 
 const DictionaryPage = () => {

@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../api/client';
+import { isNetworkError } from '../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getUserId } from '../api/session';
 
 export interface TimerRecord {
@@ -13,8 +14,6 @@ const MAX_RECORDS_PER_DURATION = 5;
 // as soon as it is reachable. The last server response is kept too, to show records offline.
 const pendingKey = (userId: string): string => `timer_records_pending_${userId}`;
 const cacheKey = (userId: string): string => `timer_records_cache_${userId}`;
-
-const isNetworkError = (error: unknown): boolean => error instanceof ApiError && error.status === 0;
 
 const readList = (key: string): TimerRecord[] => {
   try {

@@ -11,7 +11,7 @@ import { EmptyState, LoadingState } from '../../components/PageStates';
 import type { Lang } from '../../components/WordCard/types';
 import { getFilledLanguages, getFrontLanguage } from '../../components/WordCard/utils';
 import { useWordsContext } from '../../hooks/useWordsContext';
-import type { Word } from '../../types/word';
+import type { Word } from '../../../shared/types/word';
 import { getLangLabel } from '../../utils/languageUtils';
 import {
   handleCorrectAnswer,
@@ -19,8 +19,8 @@ import {
   initializeRepeatState,
   resetRepeatState,
   type RepeatState,
-} from '../../utils/repeatUtils';
-import { isSpellingAnswerCorrect } from '../../utils/spellingAnswerUtils';
+} from '../../../shared/utils/repeatUtils';
+import { isSpellingAnswerCorrect } from '../../../shared/utils/spellingAnswerUtils';
 import styles from './SpellingPage.module.scss';
 
 type CheckResult = 'idle' | 'correct' | 'incorrect';

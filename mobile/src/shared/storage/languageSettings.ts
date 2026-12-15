@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { LANGS, type Lang } from '../../../../shared/types/lang';
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getStorageItem, removeStorageItem, setStorageItem } from './asyncStorage';
 
 // Settings live on the server (shared with the web app), and AsyncStorage keeps a copy

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WordInput } from '../types/word';
+import type { WordInput } from '../../shared/types/word';
 import { getUserId } from '../utils/localAuth';
 import { deleteWord } from '../utils/wordsApi';
 

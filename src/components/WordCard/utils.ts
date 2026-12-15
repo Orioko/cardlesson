@@ -1,5 +1,5 @@
 import { getFrontCardLanguage } from '../../utils/frontCardLanguageStorage';
-import { createEphemeralRng, getRuntimeRandomSalt } from '../../utils/runtimeRandom';
+import { createEphemeralRng, getRuntimeRandomSalt } from '../../../shared/utils/runtimeRandom';
 import { LANGS } from './constants';
 import type { Lang, WordData } from './types';
 

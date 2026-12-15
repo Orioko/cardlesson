@@ -1,4 +1,4 @@
-import { capitalizeFirstLetter } from './wordDataHelpers';
+import { capitalizeFirstLetter } from '../../shared/utils/wordDataHelpers';
 import { importWords } from './wordsApi';
 import { backupFileName, markBackupDone } from './wordsBackup';
 

@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import {
   emitUserChange,
   getCurrentUser,

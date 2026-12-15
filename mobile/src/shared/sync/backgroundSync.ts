@@ -1,7 +1,7 @@
 import { AppState } from 'react-native';
 import { isWithinServerHours, RETRY_PENDING_MS } from '../../../../shared/constants/serverSchedule';
 import { fetchWords, wordsSync } from '../../api/wordsApi';
-import { isOffline, onReconnect } from '../api/connectivity';
+import { isOffline, onReconnect } from '../../../../shared/api/connectivity';
 import { getCurrentUser } from '../api/session';
 import { flushPendingSettings, hasPendingSettings } from '../storage/languageSettings';
 import { flushPendingTimerRecords, hasPendingTimerRecords } from '../storage/timerRecords';

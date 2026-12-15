@@ -20,7 +20,7 @@ import {
   handleWordUpdate,
   initializeRepeatState,
   type RepeatState,
-} from '../../utils/repeatUtils';
+} from '../../../shared/utils/repeatUtils';
 import { saveTimerRecord } from '../../utils/timerRecords';
 import styles from './TimerPage.module.scss';
 

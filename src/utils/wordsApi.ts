@@ -5,10 +5,11 @@ import {
   type KeyValueStorage,
   type WordsTransport,
 } from '../../shared/sync/offlineWords';
-import { ApiError, apiRequest } from '../api/client';
+import { ApiError, isNetworkError } from '../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getUserId } from '../api/session';
-import { ERROR_MESSAGES } from '../constants/errors';
-import type { Word, WordInput } from '../types/word';
+import { ERROR_MESSAGES } from '../../shared/constants/errors';
+import type { Word, WordInput } from '../../shared/types/word';
 
 // The dictionary works offline: changes are kept in the browser and reach the server
 // once it is reachable (see shared/sync/offlineWords.ts).
@@ -44,9 +45,6 @@ const transport: WordsTransport = {
   update: (id, patch) => apiRequest<Word>('PATCH', `/api/words/${encodeURIComponent(id)}`, patch),
   remove: (id) => apiRequest<void>('DELETE', `/api/words/${encodeURIComponent(id)}`),
 };
-
-export const isNetworkError = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === 0;
 
 const engines = new Map<string, OfflineWords>();
 

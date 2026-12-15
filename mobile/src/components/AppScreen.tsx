@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../app/navigation/types';
-import { dismissOfflineBanner, useOfflineBanner } from '../shared/api/connectivity';
+import { dismissOfflineBanner } from '../../../shared/api/connectivity';
+import { useOfflineBanner } from '../shared/api/useOfflineBanner';
 import { theme } from '../shared/theme/theme';
 import { QuickNav } from './QuickNav';
 

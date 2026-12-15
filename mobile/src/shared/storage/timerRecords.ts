@@ -1,4 +1,5 @@
-import { ApiError, apiRequest } from '../api/client';
+import { isNetworkError } from '../../../../shared/api/client';
+import { apiRequest } from '../api/client';
 import { getUserId } from '../api/session';
 import { getStorageItem, removeStorageItem, setStorageItem } from './asyncStorage';
 
@@ -15,8 +16,6 @@ const MAX_RECORDS_PER_DURATION = 5;
 // as soon as it is reachable. The last server response is kept too, to show records offline.
 const pendingKey = (userId: string): string => `cardlesson_timer_pending_${userId}`;
 const cacheKey = (userId: string): string => `cardlesson_timer_cache_${userId}`;
-
-const isNetworkError = (error: unknown): boolean => error instanceof ApiError && error.status === 0;
 
 export const getTimerDurations = (): readonly number[] => {
   return TIMER_DURATIONS;

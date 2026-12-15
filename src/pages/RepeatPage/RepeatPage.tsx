@@ -15,7 +15,7 @@ import {
   initializeRepeatState,
   resetRepeatState,
   type RepeatState,
-} from '../../utils/repeatUtils';
+} from '../../../shared/utils/repeatUtils';
 import styles from './RepeatPage.module.scss';
 
 const RepeatPageContent = () => {

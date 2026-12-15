@@ -7,7 +7,8 @@ import {
   type WordsTransport,
 } from '../../../shared/sync/offlineWords';
 import type { Word, WordInput } from '../../../shared/types/word';
-import { ApiError, apiRequest } from '../shared/api/client';
+import { ApiError, isNetworkError } from '../../../shared/api/client';
+import { apiRequest } from '../shared/api/client';
 import { requireUserId } from '../shared/api/session';
 import { getStorageItem, removeStorageItem, setStorageItem } from '../shared/storage/asyncStorage';
 
@@ -26,9 +27,6 @@ const transport: WordsTransport = {
   update: (id, patch) => apiRequest<Word>('PATCH', `/api/words/${encodeURIComponent(id)}`, patch),
   remove: (id) => apiRequest<void>('DELETE', `/api/words/${encodeURIComponent(id)}`),
 };
-
-export const isNetworkError = (error: unknown): boolean =>
-  error instanceof ApiError && error.status === 0;
 
 const engines = new Map<string, OfflineWords>();
 

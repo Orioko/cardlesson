@@ -1,5 +1,6 @@
 import type { Lang } from '../components/WordCard/types';
-import { ApiError, apiRequest } from './client';
+import { ApiError } from '../../shared/api/client';
+import { apiRequest } from './client';
 
 export interface ServerSettings {
   appLanguage: Lang;
