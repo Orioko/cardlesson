@@ -172,3 +172,29 @@ export const handleWordUpdate = (
     },
   };
 };
+
+export const removeWord = (state: RepeatState, wordId: string): RepeatState => {
+  const removedIndex = state.wordsQueue.findIndex((word) => word.id === wordId);
+  const wordsQueue = state.wordsQueue.filter((word) => word.id !== wordId);
+  const correctWords = new Set(state.correctWords);
+  const incorrectWords = new Set(state.incorrectWords);
+  correctWords.delete(wordId);
+  incorrectWords.delete(wordId);
+
+  let currentIndex = state.currentIndex;
+  if (removedIndex !== -1 && removedIndex < currentIndex) {
+    currentIndex -= 1;
+  }
+  if (currentIndex >= wordsQueue.length) {
+    currentIndex = 0;
+  }
+
+  return {
+    ...state,
+    wordsQueue,
+    currentIndex,
+    correctWords,
+    incorrectWords,
+    isCompleted: state.isCompleted || wordsQueue.length === 0,
+  };
+};
